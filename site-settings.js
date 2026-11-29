@@ -106,7 +106,7 @@ function refrescarCuenta() {
   if (correo) correo.textContent = cuenta
     ? (cuenta.email || 'Sesión activa en este dispositivo')
     : 'Inicia sesión para ver tus datos.';
-  if (acceso) acceso.textContent = cuenta ? `Mi cuenta · ${nombreCuenta(cuenta).split(' ')[0]}` : 'Crear cuenta / Ingresar';
+  if (acceso) acceso.textContent = cuenta ? `Mi cuenta · ${nombreCuenta(cuenta).split(' ')[0]}` : 'Iniciar sesión / Crear cuenta';
   if (salida) salida.classList.toggle('hidden', !cuenta);
 }
 

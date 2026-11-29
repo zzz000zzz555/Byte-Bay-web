@@ -799,7 +799,7 @@ function updateAccountHeader(){
   account.querySelector('strong').textContent=saved?.verified?'Mi cuenta':'Crear cuenta / Ingresar';
   document.querySelector('#accountLogout').classList.toggle('hidden',!saved?.verified);
   const accesoMovil=document.querySelector('#mobileAccountAccess span'),salidaMovil=document.querySelector('#mobileAccountLogout');
-  if(accesoMovil) accesoMovil.textContent=saved?.verified?`Mi cuenta · ${saved.name?.split(' ')[0]||'cliente'}`:'Crear cuenta / Ingresar';
+  if(accesoMovil) accesoMovil.textContent=saved?.verified?`Mi cuenta · ${saved.name?.split(' ')[0]||'cliente'}`:'Iniciar sesión / Crear cuenta';
   if(salidaMovil) salidaMovil.classList.toggle('hidden',!saved?.verified);
   window.BBPrivacy?.actualizarSesionUI?.();
   window.dispatchEvent(new Event('bb:account-updated'));
@@ -819,7 +819,7 @@ function setAccountMode(mode){
 }
 document.querySelector('#accountClose').onclick=closeAccountModal;
 document.querySelector('#accountModeToggle').onclick=()=>setAccountMode(accountMode==='login'?'register':'login');
-document.querySelector('#mobileAccountAccess').onclick=()=>openAccountModal();
+document.querySelector('#mobileAccountAccess').onclick=()=>openAccountModal(true);
 document.querySelector('#mobileAccountLogout').onclick=()=>document.querySelector('#accountLogout').click();
 document.querySelector('#accountLogout').onclick=async()=>{
   const cuenta=leerJSON('beruAccount',null);
