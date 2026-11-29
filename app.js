@@ -696,9 +696,11 @@ window.changeQty=(id,n)=>{
 window.removeItem=id=>{cart=cart.filter(item=>item.id!==id);if(!updateCart()) showToast('No se pudo guardar el carrito en este dispositivo.');};
 
 function toggleCart(open){
-  document.querySelector('#cartDrawer').classList.toggle('open',open);
+  const drawer=document.querySelector('#cartDrawer');
+  drawer.classList.toggle('open',open);
   document.querySelector('#overlay').classList.toggle('open',open);
-  document.querySelector('#cartDrawer').setAttribute('aria-hidden',!open);
+  drawer.setAttribute('aria-hidden',!open);
+  drawer.inert=!open;
 }
 
 document.querySelector('#cartOpen').onclick=()=>toggleCart(true);
