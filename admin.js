@@ -739,17 +739,82 @@ async function verVisitante(id){
     </article>`).join(''):'Este visitante no tiene eventos registrados.';
 }
 
+function clasificarBaneo(baneo,ahora=Date.now(),dias=7){
+  const permanente=!baneo.expira_en;
+  const fecha=permanente?null:new Date(baneo.expira_en).getTime();
+  const expirado=Number.isFinite(fecha)&&fecha<=ahora;
+  const proximo=Number.isFinite(fecha)&&fecha>ahora&&fecha-ahora<=dias*86400000;
+  if(expirado)return{permanente:false,expirado,proximo:false,estado:'expirado',texto:'Expirado'};
+  if(!baneo.activo)return{permanente,expirado,proximo,estado:'inactivo',texto:'Inactivo'};
+  if(permanente)return{permanente:true,expirado,proximo:false,estado:'permanente',texto:'Permanente'};
+  if(proximo)return{permanente:false,expirado,proximo:true,estado:'proximo',texto:'Por expirar'};
+  return{permanente:false,expirado,proximo:false,estado:'temporal',texto:'Temporal'};
+}
+function baneosFiltrados(){
+  const texto=($('#banSearch')?.value||'').trim().toLowerCase();
+  const estado=$('#banStateFilter')?.value||'todos';
+  const tipo=$('#banTypeFilter')?.value||'todos';
+  const dias=Number($('#banSoonWindow')?.value||7);
+  const ahora=Date.now();
+  return baneosRegistrados.filter(baneo=>{
+    if(tipo!=='todos'&&baneo.tipo!==tipo)return false;
+    if(texto&&!`${baneo.tipo} ${baneo.etiqueta||''} ${baneo.valor||''} ${baneo.motivo||''}`.toLowerCase().includes(texto))return false;
+    const clase=clasificarBaneo(baneo,ahora,dias);
+    if(estado==='activos'&&(!baneo.activo||clase.expirado))return false;
+    if(estado==='permanentes'&&!clase.permanente)return false;
+    if(estado==='temporales'&&(clase.permanente||clase.expirado))return false;
+    if(estado==='por_expirar'&&!clase.proximo)return false;
+    if(estado==='expirados'&&!clase.expirado)return false;
+    if(estado==='inactivos'&&baneo.activo)return false;
+    return true;
+  });
+}
 function renderizarBaneos(){
   const lista=$('#banList');
   if(!lista)return;
-  lista.innerHTML=baneosRegistrados.length?baneosRegistrados.map(baneo=>`
+  const filtrados=baneosFiltrados();
+  const conteo=$('#banFilterCount');
+  if(conteo){
+    const ahora=Date.now(),dias=Number($('#banSoonWindow')?.value||7);
+    const clases=baneosRegistrados.map(baneo=>({baneo,clase:clasificarBaneo(baneo,ahora,dias)}));
+    const activos=clases.filter(item=>item.baneo.activo&&!item.clase.expirado).length;
+    const permanentes=clases.filter(item=>item.clase.permanente).length;
+    const porExpirar=clases.filter(item=>item.clase.proximo).length;
+    const expirados=clases.filter(item=>item.clase.expirado).length;
+    const plural=(cantidad,singular,plural)=>`${cantidad} ${cantidad===1?singular:plural}`;
+    conteo.textContent=`${filtrados.length} de ${baneosRegistrados.length} ${baneosRegistrados.length===1?'baneo':'baneos'} · ${plural(activos,'activo','activos')} · ${plural(permanentes,'permanente','permanentes')} · ${porExpirar} por expirar · ${plural(expirados,'expirado','expirados')}`;
+  }
+  lista.innerHTML=filtrados.length?filtrados.map(baneo=>{
+    const clase=clasificarBaneo(baneo);
+    return`
     <article class="admin-list-item">
-      <div><strong>${escapar(baneo.tipo)} · ${escapar(baneo.etiqueta)}</strong><span>${escapar(baneo.motivo||'Sin motivo')} · ${baneo.activo?'Activo':'Inactivo'}${baneo.expira_en?' · expira '+escapar(fechaVisitante(baneo.expira_en)):''}</span></div>
+      <div><strong>${escapar(baneo.tipo)} · ${escapar(baneo.etiqueta)}</strong>
+        <div class="ban-item-meta"><span class="ban-badge ban-badge--${clase.estado}">${clase.texto}</span><span>${escapar(baneo.motivo||'Sin motivo')}</span></div>
+        <span>Creado ${escapar(fechaVisitante(baneo.creado_en))}${baneo.expira_en?' · expira '+escapar(fechaVisitante(baneo.expira_en)):''}${baneo.actualizado_en?' · actualizado '+escapar(fechaVisitante(baneo.actualizado_en)):''}</span>
+      </div>
       <div class="admin-actions">
+        ${clase.permanente?'':`<button class="btn secondary" type="button" data-baneo-permanente="${baneo.id}">${baneo.activo?'Hacer permanente':'Hacer permanente y activar'}</button>`}
         <button class="btn secondary" type="button" data-baneo-toggle="${baneo.id}">${baneo.activo?'Desactivar':'Activar'}</button>
         <button class="btn secondary" type="button" data-baneo-eliminar="${baneo.id}">Eliminar</button>
       </div>
-    </article>`).join(''):'No hay baneos guardados.';
+    </article>`;
+  }).join(''):(baneosRegistrados.length?'No hay baneos con estos filtros.':'No hay baneos guardados.');
+  lista.querySelectorAll('[data-baneo-permanente]').forEach(boton=>boton.onclick=async()=>{
+    const baneo=baneosRegistrados.find(item=>item.id===Number(boton.dataset.baneoPermanente));
+    if(!baneo)return;
+    if(!window.confirm('¿Convertir este baneo en permanente? Quedará activo y sin fecha de expiración.'))return;
+    const {error}=await supabaseClient.rpc('bb_admin_baneo_guardar',{
+      p_id:baneo.id,
+      p_tipo:baneo.tipo==='ip'?'ip_hash':baneo.tipo,
+      p_valor:baneo.valor,
+      p_motivo:baneo.motivo||'Baneo permanente',
+      p_activo:true,
+      p_expira_en:null
+    });
+    if(error)return estadoBaneo(error.message);
+    estadoBaneo('Baneo permanente actualizado.');
+    cargarVisitantes();
+  });
   lista.querySelectorAll('[data-baneo-toggle]').forEach(boton=>boton.onclick=async()=>{
     const baneo=baneosRegistrados.find(item=>item.id===Number(boton.dataset.baneoToggle));
     if(!baneo)return;
@@ -791,16 +856,16 @@ async function aplicarBaneoMasivo(){
   const motivo=($('#visitorBulkReason')?.value||'').trim()||'Bloqueo masivo desde el panel';
   const seleccionados=visitantesRegistrados.filter(item=>visitantesSeleccionados.has(String(item.visitor_id)));
   if(!seleccionados.length){estadoBaneoMasivo('Selecciona al menos un visitante.');return;}
-  let destinos=[],tipo='',etiqueta='';
+  let destinos=[],tipo='',etiqueta='',etiquetaSingular='';
   if(accion==='ip_red'){
     destinos=[...new Set(seleccionados.filter(item=>!item.baneado).map(item=>String(item.ip_red||'').trim()).filter(Boolean))];
-    tipo='cidr';etiqueta='redes IP';
+    tipo='cidr';etiqueta='redes IP';etiquetaSingular='red IP';
   }else if(accion==='cuenta'){
     destinos=[...new Set(seleccionados.map(item=>Number(item.customer_id)).filter(id=>Number.isFinite(id)&&id>0))];
-    tipo='cuenta';etiqueta='cuentas';
+    tipo='cuenta';etiqueta='cuentas';etiquetaSingular='cuenta';
   }else{
     destinos=[...new Set(seleccionados.filter(item=>!item.baneado).map(item=>String(item.visitor_id||'').trim()).filter(Boolean))];
-    tipo='visitante';etiqueta='visitantes';
+    tipo='visitante';etiqueta='visitantes';etiquetaSingular='visitante';
   }
   if(!destinos.length){
     estadoBaneoMasivo(accion==='cuenta'
@@ -808,9 +873,22 @@ async function aplicarBaneoMasivo(){
       :'Los seleccionados ya están baneados o no tienen datos para este baneo.');
     return;
   }
+  const permanente=$('#visitorBulkPermanent')?.checked!==false||accion==='cuenta';
+  const valorExpira=permanente?'':($('#visitorBulkExpires')?.value||'');
+  let expiraEn=null;
+  if(!permanente){
+    const fecha=new Date(valorExpira);
+    if(!Number.isFinite(fecha.getTime())||fecha.getTime()<=Date.now()){
+      estadoBaneoMasivo('Indica una fecha futura de expiración o marca el baneo como permanente.');
+      return;
+    }
+    expiraEn=fecha.toISOString();
+  }
+  const duracion=permanente?'de forma permanente':`hasta ${fechaVisitante(expiraEn)}`;
+  const nombreDestinos=destinos.length===1?etiquetaSingular:etiqueta;
   const aviso=accion==='cuenta'
-    ?`¿Bloquear ${destinos.length} ${etiqueta} y revocar sus sesiones activas?`
-    :`¿Banear ${destinos.length} ${etiqueta}?`;
+    ?`¿Bloquear ${destinos.length} ${nombreDestinos} y revocar sus sesiones activas?`
+    :`¿Banear ${destinos.length} ${nombreDestinos} ${duracion}?`;
   if(!window.confirm(aviso))return;
   let correctos=0;const fallos=[];
   for(let indice=0;indice<destinos.length;indice++){
@@ -824,7 +902,7 @@ async function aplicarBaneoMasivo(){
       error=respuesta.error;
     }else{
       const respuesta=await supabaseClient.rpc('bb_admin_baneo_guardar',{
-        p_tipo:tipo,p_valor:String(destino),p_motivo:motivo,p_activo:true,p_expira_en:null
+        p_tipo:tipo,p_valor:String(destino),p_motivo:motivo,p_activo:true,p_expira_en:expiraEn
       });
       error=respuesta.error;
     }
@@ -834,9 +912,15 @@ async function aplicarBaneoMasivo(){
   visitantesSeleccionados.clear();
   actualizarConteoSeleccion();
   if($('#visitorBulkReason'))$('#visitorBulkReason').value='';
+  if($('#visitorBulkPermanent'))$('#visitorBulkPermanent').checked=true;
+  actualizarExpiracionBulk();
+  const duracionTexto=duracion.replace(/\.$/,'');
+  const resultado=accion==='cuenta'
+    ?`${correctos} ${correctos===1?'cuenta bloqueada':'cuentas bloqueadas'}`
+    :`${correctos} ${correctos===1?etiquetaSingular:etiqueta} ${correctos===1?'bloqueado':'bloqueados'}`;
   estadoBaneoMasivo(fallos.length
     ?`${correctos} de ${destinos.length} procesados. Fallos: ${fallos.slice(0,3).join(' | ')}`
-    :`${correctos} ${etiqueta} ${accion==='cuenta'?'bloqueadas':'bloqueados'}.`);
+    :`${resultado} ${duracionTexto}.`);
   cargarVisitantes();
 }
 
@@ -846,6 +930,33 @@ $('#visitorSelectAll')?.addEventListener('change',evento=>{
   renderizarVisitantes();
 });
 $('#visitorBulkApply')?.addEventListener('click',aplicarBaneoMasivo);
+
+function actualizarExpiracionForm(){
+  const tipo=$('#banType')?.value;
+  const permanente=$('#banPermanent')?.checked||tipo==='cuenta';
+  if($('#banPermanent')){
+    $('#banPermanent').checked=permanente;
+    $('#banPermanent').disabled=tipo==='cuenta';
+  }
+  const expira=$('#banExpires');
+  if(expira){expira.disabled=permanente;if(permanente)expira.value='';}
+  if($('#banExpiresLabel'))$('#banExpiresLabel').classList.toggle('hidden',permanente);
+}
+function actualizarExpiracionBulk(){
+  const permanente=$('#visitorBulkPermanent')?.checked!==false;
+  const expira=$('#visitorBulkExpires');
+  if(expira){expira.disabled=permanente;if(permanente)expira.value='';}
+}
+['#banSearch','#banStateFilter','#banTypeFilter','#banSoonWindow'].forEach(selector=>{
+  $(selector)?.addEventListener('input',renderizarBaneos);
+  $(selector)?.addEventListener('change',renderizarBaneos);
+});
+$('#banPermanent')?.addEventListener('change',actualizarExpiracionForm);
+$('#banType')?.addEventListener('change',actualizarExpiracionForm);
+$('#visitorBulkPermanent')?.addEventListener('change',actualizarExpiracionBulk);
+actualizarExpiracionForm();
+actualizarExpiracionBulk();
+
 $('#visitorSearch')?.addEventListener('keydown',evento=>{
   if(evento.key==='Enter'){evento.preventDefault();cargarVisitantes();}
 });
@@ -853,6 +964,7 @@ $('#banVisitorCurrent')?.addEventListener('click',()=>{
   if(!visitanteSeleccionado){estadoBaneo('Selecciona un visitante primero.');return;}
   $('#banType').value='visitante';
   $('#banValue').value=visitanteSeleccionado;
+  actualizarExpiracionForm();
   estadoBaneo('Visitante cargado en el formulario.');
   $('#banReason').focus();
 });
@@ -861,6 +973,7 @@ $('#banIpCurrent')?.addEventListener('click',()=>{
   if(!visitante?.ip_hash){estadoBaneo('Este visitante no tiene IP registrada.');return;}
   $('#banType').value='ip_hash';
   $('#banValue').value=visitante.ip_hash;
+  actualizarExpiracionForm();
   estadoBaneo('Hash de IP cargado en el formulario.');
   $('#banReason').focus();
 });
@@ -880,10 +993,10 @@ $('#banAccountCurrent')?.addEventListener('click',async()=>{
 $('#banSave')?.addEventListener('click',async()=>{
   const valor=$('#banValue').value.trim();
   if(!valor){estadoBaneo('Indica el valor del baneo.');return;}
-  const expira=$('#banExpires').value;
   const tipo=$('#banType').value;
+  const permanente=$('#banPermanent')?.checked!==false||tipo==='cuenta';
+  const expira=permanente?'':($('#banExpires')?.value||'');
   if(tipo==='cuenta'){
-    if(expira){estadoBaneo('El bloqueo de cuenta no admite fecha de expiración. Usa un baneo por IP o visitante.');return;}
     if(!window.confirm('¿Bloquear la cuenta y revocar sus sesiones activas?'))return;
     estadoBaneo('Guardando baneo…');
     const {error}=await supabaseClient.rpc('cambiar_estado_cliente_jefe',{
@@ -892,14 +1005,14 @@ $('#banSave')?.addEventListener('click',async()=>{
     if(error)return estadoBaneo(error.message);
     $('#banValue').value='';
     $('#banReason').value='';
-    $('#banExpires').value='';
     estadoBaneo('Cuenta bloqueada y sesiones revocadas.');
     cargarVisitantes();
     return;
   }
+  if(!permanente&&!expira){estadoBaneo('Indica la fecha de expiración o marca el baneo como permanente.');return;}
   estadoBaneo('Guardando baneo…');
   const {error}=await supabaseClient.rpc('bb_admin_baneo_guardar',{
-    p_tipo:$('#banType').value,
+    p_tipo:tipo,
     p_valor:valor,
     p_motivo:$('#banReason').value.trim()||null,
     p_activo:$('#banActive').checked,
@@ -908,8 +1021,9 @@ $('#banSave')?.addEventListener('click',async()=>{
   if(error)return estadoBaneo(error.message);
   $('#banValue').value='';
   $('#banReason').value='';
-  $('#banExpires').value='';
-  estadoBaneo('Baneo guardado.');
+  if($('#banPermanent'))$('#banPermanent').checked=true;
+  actualizarExpiracionForm();
+  estadoBaneo(permanente?'Baneo permanente guardado.':'Baneo temporal guardado.');
   cargarVisitantes();
 });
 

@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=15">
   <link rel="stylesheet" href="admin.css?v=4">
-  <link rel="stylesheet" href="admin-enhancements.css?v=3">
+  <link rel="stylesheet" href="admin-enhancements.css?v=4">
   <link rel="stylesheet" href="admin-pro.css?v=4">
   <link rel="stylesheet" href="receipt-world.css?v=1">
   <link rel="stylesheet" href="contrast-fixes.css?v=4">
@@ -447,6 +447,8 @@
                   <option value="cuenta">Banear cuentas</option>
                 </select>
                 <input id="visitorBulkReason" maxlength="200" placeholder="Motivo del bloqueo masivo">
+                <label class="visitor-bulk-permanent"><input id="visitorBulkPermanent" type="checkbox" checked> Permanente</label>
+                <input id="visitorBulkExpires" type="datetime-local" disabled aria-label="Expiración del baneo masivo">
                 <button class="btn primary" id="visitorBulkApply" type="button">Aplicar a seleccionados</button>
               </div>
               <p class="admin-status" id="visitorBulkStatus" aria-live="polite"></p>
@@ -470,7 +472,8 @@
             <label><span>Tipo</span><select id="banType"><option value="ip">IP exacta</option><option value="cidr">Red CIDR</option><option value="ip_hash">Hash de IP</option><option value="visitante">Visitante</option><option value="cuenta">Cuenta</option></select></label>
             <label><span>Valor</span><input id="banValue" placeholder="IP, red, hash, visitante o id de cuenta"></label>
             <label><span>Motivo</span><input id="banReason" maxlength="200" placeholder="Motivo interno del bloqueo"></label>
-            <label><span>Expira el (opcional)</span><input id="banExpires" type="datetime-local"></label>
+            <label><input id="banPermanent" type="checkbox" checked> Baneo permanente</label>
+            <label id="banExpiresLabel"><span>Expira el</span><input id="banExpires" type="datetime-local" disabled></label>
             <label><input id="banActive" type="checkbox" checked> Baneo activo</label>
             <button class="btn primary" id="banSave" type="button">Guardar baneo</button>
             <p class="admin-status" id="banStatus" aria-live="polite"></p>
@@ -478,6 +481,32 @@
           </div>
           <div class="admin-card">
             <h3>Baneos guardados</h3>
+            <div class="ban-filters">
+              <label><span>Buscar baneo</span><input id="banSearch" placeholder="Tipo, IP, red, etiqueta o motivo"></label>
+              <label><span>Estado</span><select id="banStateFilter">
+                <option value="todos">Todos</option>
+                <option value="activos">Activos</option>
+                <option value="permanentes">Permanentes</option>
+                <option value="temporales">Temporales</option>
+                <option value="por_expirar">Por expirar</option>
+                <option value="expirados">Expirados</option>
+                <option value="inactivos">Inactivos</option>
+              </select></label>
+              <label><span>Tipo</span><select id="banTypeFilter">
+                <option value="todos">Todos</option>
+                <option value="ip">IP exacta</option>
+                <option value="cidr">Red CIDR</option>
+                <option value="ip_hash">Hash de IP</option>
+                <option value="visitante">Visitante</option>
+                <option value="cuenta">Cuenta</option>
+              </select></label>
+              <label><span>Ventana de expiración</span><select id="banSoonWindow">
+                <option value="1">24 horas</option>
+                <option value="7" selected>7 días</option>
+                <option value="30">30 días</option>
+              </select></label>
+            </div>
+            <p class="admin-help" id="banFilterCount">0 baneos</p>
             <div class="admin-list" id="banList"></div>
           </div>
         </div>
@@ -613,7 +642,7 @@
     </form>
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
-  <script src="admin.js?v=25"></script>
+  <script src="admin.js?v=26"></script>
   <script src="admin-enhancements.js?v=5"></script>
   <script src="admin-pro.js?v=2"></script>
   <script src="admin-dashboard.js?v=2"></script>
