@@ -2,7 +2,7 @@ const SUPABASE_URL='https://inwugycvtaaceugvtfpv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5cTHcYI6byM03VSffW0OlQ_JlBB8D9u';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let rolPersonal='';
-let productosCatalogo=[],lotesInventario=[],ofertasRegistradas=[],movimientosRegistrados=[],personalRegistrado=[],visitantesRegistrados=[],baneosRegistrados=[],visitanteSeleccionado='';
+let productosCatalogo=[],lotesInventario=[],ofertasRegistradas=[],movimientosRegistrados=[],personalRegistrado=[],visitantesRegistrados=[],baneosRegistrados=[],visitanteSeleccionado='',visitantesSeleccionados=new Set();
 const imagenesProductos=new Map();
 const imagenPredeterminada='imagen-producto-predeterminada.svg';
 const $=selector=>document.querySelector(selector);
@@ -689,15 +689,39 @@ function renderizarResumenVisitantes(resumen={}){
   $('#visitorOnline').textContent=numero(resumen.en_linea);
 }
 
+function estadoBaneoMasivo(texto){const aviso=$('#visitorBulkStatus');if(aviso)aviso.textContent=texto||'';}
+function actualizarConteoSeleccion(){
+  const conteo=$('#visitorSelectedCount');
+  if(conteo)conteo.textContent=`${visitantesSeleccionados.size} seleccionados`;
+  const todos=$('#visitorSelectAll');
+  if(todos){
+    const total=visitantesRegistrados.length;
+    todos.checked=total>0&&visitantesSeleccionados.size===total;
+    todos.indeterminate=visitantesSeleccionados.size>0&&visitantesSeleccionados.size<total;
+  }
+}
 function renderizarVisitantes(){
   const lista=$('#visitorList');
   if(!lista)return;
+  const visibles=new Set(visitantesRegistrados.map(item=>String(item.visitor_id)));
+  visitantesSeleccionados=new Set([...visitantesSeleccionados].filter(id=>visibles.has(id)));
   lista.innerHTML=visitantesRegistrados.length?visitantesRegistrados.map(visitante=>`
     <article class="admin-list-item">
+      <label class="visitor-select"><input type="checkbox" data-seleccionar-visitor="${escapar(visitante.visitor_id)}" aria-label="Seleccionar visitante ${escapar(visitanteCorto(visitante.visitor_id))}"></label>
       <div><strong>${escapar(visitanteCorto(visitante.visitor_id))}${visitante.baneado?' · Baneado':''}</strong><span>${escapar(visitante.ip_red||'IP no disponible')} · ${Number(visitante.eventos||0)} eventos · ${Number(visitante.busquedas||0)} búsquedas · ${escapar(fechaVisitante(visitante.ultima))}</span></div>
       <div class="admin-actions"><button class="btn secondary" type="button" data-ver-visitante="${escapar(visitante.visitor_id)}">Ver detalle</button></div>
     </article>`).join(''):'No hay visitantes registrados todavía.';
+  lista.querySelectorAll('[data-seleccionar-visitor]').forEach(casilla=>{
+    const id=String(casilla.dataset.seleccionarVisitor);
+    casilla.checked=visitantesSeleccionados.has(id);
+    casilla.onchange=()=>{
+      if(casilla.checked)visitantesSeleccionados.add(id);
+      else visitantesSeleccionados.delete(id);
+      actualizarConteoSeleccion();
+    };
+  });
   lista.querySelectorAll('[data-ver-visitante]').forEach(boton=>boton.onclick=()=>verVisitante(boton.dataset.verVisitante));
+  actualizarConteoSeleccion();
 }
 
 async function verVisitante(id){
@@ -762,7 +786,66 @@ async function cargarVisitantes(){
   estadoBaneo('');
 }
 
+async function aplicarBaneoMasivo(){
+  const accion=$('#visitorBulkAction')?.value||'visitante';
+  const motivo=($('#visitorBulkReason')?.value||'').trim()||'Bloqueo masivo desde el panel';
+  const seleccionados=visitantesRegistrados.filter(item=>visitantesSeleccionados.has(String(item.visitor_id)));
+  if(!seleccionados.length){estadoBaneoMasivo('Selecciona al menos un visitante.');return;}
+  let destinos=[],tipo='',etiqueta='';
+  if(accion==='ip_red'){
+    destinos=[...new Set(seleccionados.filter(item=>!item.baneado).map(item=>String(item.ip_red||'').trim()).filter(Boolean))];
+    tipo='cidr';etiqueta='redes IP';
+  }else if(accion==='cuenta'){
+    destinos=[...new Set(seleccionados.map(item=>Number(item.customer_id)).filter(id=>Number.isFinite(id)&&id>0))];
+    tipo='cuenta';etiqueta='cuentas';
+  }else{
+    destinos=[...new Set(seleccionados.filter(item=>!item.baneado).map(item=>String(item.visitor_id||'').trim()).filter(Boolean))];
+    tipo='visitante';etiqueta='visitantes';
+  }
+  if(!destinos.length){
+    estadoBaneoMasivo(accion==='cuenta'
+      ?'Ningún seleccionado tiene una cuenta asociada.'
+      :'Los seleccionados ya están baneados o no tienen datos para este baneo.');
+    return;
+  }
+  const aviso=accion==='cuenta'
+    ?`¿Bloquear ${destinos.length} ${etiqueta} y revocar sus sesiones activas?`
+    :`¿Banear ${destinos.length} ${etiqueta}?`;
+  if(!window.confirm(aviso))return;
+  let correctos=0;const fallos=[];
+  for(let indice=0;indice<destinos.length;indice++){
+    const destino=destinos[indice];
+    estadoBaneoMasivo(`Procesando ${indice+1} de ${destinos.length}…`);
+    let error=null;
+    if(tipo==='cuenta'){
+      const respuesta=await supabaseClient.rpc('cambiar_estado_cliente_jefe',{
+        p_id:destino,p_estado:'inactivo',p_motivo:motivo
+      });
+      error=respuesta.error;
+    }else{
+      const respuesta=await supabaseClient.rpc('bb_admin_baneo_guardar',{
+        p_tipo:tipo,p_valor:String(destino),p_motivo:motivo,p_activo:true,p_expira_en:null
+      });
+      error=respuesta.error;
+    }
+    if(error){fallos.push(`${destino}: ${error.message}`);continue;}
+    correctos++;
+  }
+  visitantesSeleccionados.clear();
+  actualizarConteoSeleccion();
+  if($('#visitorBulkReason'))$('#visitorBulkReason').value='';
+  estadoBaneoMasivo(fallos.length
+    ?`${correctos} de ${destinos.length} procesados. Fallos: ${fallos.slice(0,3).join(' | ')}`
+    :`${correctos} ${etiqueta} ${accion==='cuenta'?'bloqueadas':'bloqueados'}.`);
+  cargarVisitantes();
+}
+
 $('#adminRefreshVisitors')?.addEventListener('click',cargarVisitantes);
+$('#visitorSelectAll')?.addEventListener('change',evento=>{
+  visitantesSeleccionados=evento.target.checked?new Set(visitantesRegistrados.map(item=>String(item.visitor_id))):new Set();
+  renderizarVisitantes();
+});
+$('#visitorBulkApply')?.addEventListener('click',aplicarBaneoMasivo);
 $('#visitorSearch')?.addEventListener('keydown',evento=>{
   if(evento.key==='Enter'){evento.preventDefault();cargarVisitantes();}
 });
