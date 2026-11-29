@@ -17,6 +17,7 @@
     avisos: { miga: 'Comercial', titulo: 'Avisos y promociones' },
     movimientos: { miga: 'Almacén', titulo: 'Movimientos de inventario' },
     reclamos: { miga: 'Atención', titulo: 'Libro de reclamaciones' },
+    soporte: { miga: 'Atención', titulo: 'Soporte' },
     auditoria: { miga: 'Control', titulo: 'Auditoría' },
     marca: { miga: 'Configuración', titulo: 'Marca y empresa' },
     personal: { miga: 'Equipo', titulo: 'Gestión de personal' },

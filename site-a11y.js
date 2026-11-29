@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var SELECTOR = '#checkoutModal, #cartDrawer, #productModal, #accountModal, ' +
-    '#ordersModal, #claimsModal, #settingsDrawer, #privacyDisableModal, ' +
+    '#ordersModal, #claimsModal, #supportModal, #settingsDrawer, #privacyDisableModal, ' +
     '#privacyReactivateModal, #personalizationConsent, #cookieConsent, ' +
     '.bb-wardrobe, dialog';
   var focoPrevio = null;

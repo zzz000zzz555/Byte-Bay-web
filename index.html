@@ -105,6 +105,7 @@
   <link rel="stylesheet" href="bytebay-engagement.css?v=2">
   <link rel="stylesheet" href="contrast-fixes.css?v=4">
   <link rel="stylesheet" href="layout-fixes.css?v=4">
+  <link rel="stylesheet" href="support.css?v=1">
   <script>try{var bbPrefs=JSON.parse(localStorage.getItem('byteBayPreferences')||'null');var bbTema=bbPrefs&&bbPrefs.theme?bbPrefs.theme:(localStorage.getItem('beruTema')==='noche'?'dark':localStorage.getItem('beruTema')==='claro'?'light':'auto');if(bbTema==='dark'||(bbTema==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark-mode')}catch(e){}</script>
   <!-- EmailJS permite enviar el correo desde la página sin exponer la contraseña de Gmail. -->
   <!-- Versiones fijas con SRI: cualquier cambio en el CDN bloquea el script. -->
@@ -126,7 +127,7 @@
 </button><button class="account-logout hidden" id="accountLogout" type="button">Salir</button>
       <button class="cart-button" id="cartOpen"><svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.5L21 8H6"></path></svg><span class="cart-count" id="cartCount">0</span></button>
     </div>
-    <nav class="nav wrap" id="mainNav"><button class="departments" id="departmentsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg> Departamentos <span>⌄</span></button><a href="#ofertas">Ofertas</a><a href="#novedades">Novedades</a><a href="#" data-category="Supermercado">Supermercado</a><a href="#" data-category="Tecnología">Tecnología</a><a href="#" data-category="Hogar">Hogar</a></nav>
+    <nav class="nav wrap" id="mainNav"><button class="departments" id="departmentsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg> Departamentos <span>⌄</span></button><a href="#ofertas">Ofertas</a><a href="#novedades">Novedades</a><a href="#" data-category="Supermercado">Supermercado</a><a href="#" data-category="Tecnología">Tecnología</a><a href="#" data-category="Hogar">Hogar</a><a href="#soporte" data-support-open>Soporte</a></nav>
     <div class="mega-menu" id="megaMenu"><div class="wrap mega-grid"><div><strong>Supermercado</strong><a href="#ofertas" data-category="Supermercado">Frutas y verduras</a><a href="#ofertas" data-category="Supermercado">Despensa</a><a href="#ofertas" data-category="Supermercado">Bebidas</a></div><div><strong>Tecnología</strong><a href="#ofertas" data-category="Tecnología">Celulares</a><a href="#ofertas" data-category="Tecnología">Computación</a><a href="#ofertas" data-category="Audio">Audio</a></div><div><strong>Hogar</strong><a href="#ofertas" data-category="Electrohogar">Electrodomésticos</a><a href="#ofertas" data-category="Hogar">Muebles</a><a href="#ofertas" data-category="Hogar">Decoración</a></div><div><strong>Más categorías</strong><a href="#ofertas" data-category="Moda">Moda</a><a href="#ofertas" data-category="Deportes">Deportes</a><a href="#ofertas" data-category="Belleza">Belleza</a></div></div></div>
   </header>
 
@@ -150,6 +151,7 @@
       </div>
     </div>
     <a class="settings-whatsapp" href="https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20vengo%20de%20su%20tienda%20web%20y%20tengo%20una%20consulta." target="_blank" rel="noopener noreferrer" data-settings-close aria-label="Hablar con Byte Bay por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"></path><path d="M9 9c.3 2.2 2.1 4 4.3 4.3l1.3-1.5 2.1 1-1 2.1c-3.5.2-7-3.3-6.7-6.8l2.1-1 1 2.1z"></path></svg><span>WhatsApp</span></a>
+    <button class="settings-support" id="settingsSupportOpen" type="button" data-support-open data-settings-close aria-controls="supportModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path><path d="M8 9h8M8 12h5"></path></svg><span>Escribir a soporte</span><span aria-hidden="true">→</span></button>
     <button class="settings-assistant-shortcut" id="settingsAssistantOpen" type="button" aria-controls="aiAssistantPanel">
       <span class="settings-assistant-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2.8 2.2 7 7 2.2-7 2.2-2.2 7-2.2-7-7-2.2 7-2.2z"></path></svg></span>
       <span>Byte, tu asistente de compras</span>
@@ -512,6 +514,7 @@
           <a href="#politica-privacidad">Privacidad y datos</a>
           <a href="#seguridad">Seguridad</a>
           <a href="#ayuda" data-open-claims>Libro de reclamaciones</a>
+          <a href="#soporte" data-support-open>Escribir a soporte</a>
         </nav>
         <div class="transparency-content">
           <article id="terminos-condiciones" class="transparency-document">
@@ -571,7 +574,7 @@
     </div>
   </section>
 
-  <footer id="ayuda"><div class="wrap footer-grid"><div><a class="brand footer-brand" href="./" aria-label="Byte Bay, volver al inicio"><span class="brand-logo"><img src="byte-bay-logo-transparent.png" alt="Logo de Byte Bay" loading="lazy"></span></a><p>Una tienda peruana para encontrar productos de tecnología, hogar, supermercado y más.</p></div><div><h3>Acerca de Byte Bay</h3><a href="#">Quiénes somos</a><a href="#">Trabaja con nosotros</a><a href="#">Sostenibilidad</a></div><div><h3>Compra con confianza</h3><a href="#">Cómo comprar</a><a href="#">Medios de pago</a><a href="#">Envíos y devoluciones</a></div><div><h3>Redes oficiales</h3><a href="https://tiktok.com/@bytebayperu" target="_blank" rel="noopener noreferrer">TikTok · @bytebayperu</a><a href="https://www.instagram.com/bytebayperu?stkn=b2Zlc3c4M2lrcjJw" target="_blank" rel="noopener noreferrer">Instagram · @bytebayperu</a><a href="https://youtube.com/@bytebayperu?si=4nyrzBNYliTeMwbu" target="_blank" rel="noopener noreferrer">YouTube · @bytebayperu</a><a href="https://x.com/bytebayperu" target="_blank" rel="noopener noreferrer">X · @bytebayperu</a><a href="https://www.facebook.com/share/19SYEVhY7c/" target="_blank" rel="noopener noreferrer">Facebook · Byte Bay Perú</a></div><div><h3>¿Necesitas ayuda?</h3><a href="#">Centro de ayuda</a><a href="#" data-settings-info="Contáctanos">Contacto y soporte</a><a href="reclamaciones.html">Libro de reclamaciones</a><a href="https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20vengo%20de%20su%20tienda%20web%20y%20tengo%20una%20consulta." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp · +51 963 058 461">WhatsApp · +51 963 058 461</a></div></div><div class="wrap footer-bottom"><span>© 2026 Byte Bay. Todos los derechos reservados.</span><div><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Política de privacidad</a><a href="reclamaciones.html">Libro de reclamaciones</a><a href="#politica-privacidad">Privacidad</a><a href="#terminos-condiciones">Términos</a><a href="#seguridad">Seguridad</a><span>Mercado Pago</span></div></div></footer>
+  <footer id="ayuda"><div class="wrap footer-grid"><div><a class="brand footer-brand" href="./" aria-label="Byte Bay, volver al inicio"><span class="brand-logo"><img src="byte-bay-logo-transparent.png" alt="Logo de Byte Bay" loading="lazy"></span></a><p>Una tienda peruana para encontrar productos de tecnología, hogar, supermercado y más.</p></div><div><h3>Acerca de Byte Bay</h3><a href="#">Quiénes somos</a><a href="#">Trabaja con nosotros</a><a href="#">Sostenibilidad</a></div><div><h3>Compra con confianza</h3><a href="#">Cómo comprar</a><a href="#">Medios de pago</a><a href="#">Envíos y devoluciones</a></div><div><h3>Redes oficiales</h3><a href="https://tiktok.com/@bytebayperu" target="_blank" rel="noopener noreferrer">TikTok · @bytebayperu</a><a href="https://www.instagram.com/bytebayperu?stkn=b2Zlc3c4M2lrcjJw" target="_blank" rel="noopener noreferrer">Instagram · @bytebayperu</a><a href="https://youtube.com/@bytebayperu?si=4nyrzBNYliTeMwbu" target="_blank" rel="noopener noreferrer">YouTube · @bytebayperu</a><a href="https://x.com/bytebayperu" target="_blank" rel="noopener noreferrer">X · @bytebayperu</a><a href="https://www.facebook.com/share/19SYEVhY7c/" target="_blank" rel="noopener noreferrer">Facebook · Byte Bay Perú</a></div><div><h3>¿Necesitas ayuda?</h3><a href="#">Centro de ayuda</a><a href="#" data-settings-info="Contáctanos">Contacto y soporte</a><a href="#soporte" data-support-open>Escribir a soporte</a><a href="reclamaciones.html">Libro de reclamaciones</a><a href="https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20vengo%20de%20su%20tienda%20web%20y%20tengo%20una%20consulta." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp · +51 963 058 461">WhatsApp · +51 963 058 461</a></div></div><div class="wrap footer-bottom"><span>© 2026 Byte Bay. Todos los derechos reservados.</span><div><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Política de privacidad</a><a href="reclamaciones.html">Libro de reclamaciones</a><a href="#politica-privacidad">Privacidad</a><a href="#terminos-condiciones">Términos</a><a href="#seguridad">Seguridad</a><span>Mercado Pago</span></div></div></footer>
 
   <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Tu carrito de compras" aria-hidden="true" inert><div class="cart-header"><div><small>TU COMPRA</small><h2>Carrito <span id="cartTitleCount">(0)</span></h2></div><button id="cartClose" aria-label="Cerrar carrito">×</button></div><div class="cart-items" id="cartItems"><div class="empty-cart"><span>▱</span><h3>Tu carrito está vacío</h3><p>Agrega productos para ver tu resumen de compra.</p></div></div><div class="cart-summary"><div><span>Subtotal</span><strong id="cartSubtotal">S/ 0.00</strong></div><div><span>Envío</span><strong class="free-shipping">Gratis</strong></div><p id="cartDeliveryNote">El costo y el total vigentes se muestran antes de pagar.</p><button class="btn primary checkout" id="openCheckout">Continuar compra</button></div></aside><div class="overlay" id="overlay"></div>
   <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-label="Detalle del producto" aria-hidden="true">
@@ -694,6 +697,27 @@
         </form>
       </div>
   </section>
+  <section class="support-modal" id="supportModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="support-card">
+      <button class="account-close" id="supportClose" type="button" aria-label="Cerrar soporte">×</button>
+      <span class="section-kicker">CENTRO DE SOPORTE</span>
+      <h2 id="supportTitle">Escríbenos a soporte</h2>
+      <p>Cuéntanos qué necesitas. Tu mensaje queda registrado en Byte Bay para que el equipo lo revise y responda.</p>
+      <form id="supportForm" data-public-form>
+        <label class="bb-honeypot" aria-hidden="true">No completar este campo<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="support-form-grid">
+          <label><span>Nombre</span><input name="nombre" type="text" maxlength="80" autocomplete="name" required></label>
+          <label><span>Correo electrónico</span><input name="correo" type="email" maxlength="120" autocomplete="email" required></label>
+          <label><span>Asunto</span><input name="asunto" type="text" maxlength="120" placeholder="Ej. Consulta sobre un pedido"></label>
+          <label><span>Tipo de consulta</span><select name="tipo"><option value="consulta">Consulta general</option><option value="pedido">Pedido o entrega</option><option value="producto">Producto</option><option value="pago">Pago</option><option value="cuenta">Mi cuenta</option><option value="otro">Otro</option></select></label>
+        </div>
+        <label><span>Mensaje</span><textarea name="mensaje" minlength="10" maxlength="2000" rows="6" required placeholder="Describe tu consulta con el mayor detalle posible."></textarea></label>
+        <button class="btn primary" id="supportSubmit" type="submit">Enviar mensaje</button>
+        <p id="supportStatus" class="support-status" aria-live="polite"></p>
+      </form>
+      <div class="support-alt"><span>¿Prefieres hablar directamente?</span><a href="https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20vengo%20de%20su%20tienda%20web%20y%20tengo%20una%20consulta." target="_blank" rel="noopener noreferrer">WhatsApp · +51 963 058 461</a></div>
+    </div>
+  </section>
   <div class="bb-modal" id="privacyPreferencesModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacyPrefsTitle">
     <div class="bb-modal-card">
       <button class="bb-modal-close" type="button" data-bb-close="privacyPreferencesModal" aria-label="Cerrar preferencias">×</button>
@@ -796,6 +820,7 @@
   <section id="aiAssistantPanel" class="ai-assistant-panel hidden" aria-label="Byte, tu asistente en Byte-Bay"><header><div><span class="section-kicker">BYTE · ASISTENTE BYTE-BAY</span><h2>¿En qué te ayudo?</h2></div><div class="bb-mascot-controls" role="group" aria-label="Preferencias de Byte"><button id="bbMascotVoiceToggle" class="bb-mascot-control" type="button" aria-pressed="true" aria-label="Silenciar voz de Byte" title="Silenciar voz de Byte" data-tooltip="Silenciar voz de Byte"><span data-mascot-icon="true" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path><path d="M19 6a8 8 0 0 1 0 12"></path></svg></span></button><button id="bbMascotActiveToggle" class="bb-mascot-control" type="button" aria-pressed="true" aria-label="Desactivar animaciones de Byte" title="Desactivar animaciones de Byte" data-tooltip="Desactivar animaciones de Byte"><span data-mascot-icon="true" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"></rect><path d="M12 7V4"></path><circle cx="9" cy="13" r="1"></circle><circle cx="15" cy="13" r="1"></circle><path d="M9 16h6"></path></svg></span></button><button id="bbMascotResetPos" class="bb-mascot-control" type="button" aria-label="Devolver a Byte a su esquina" title="Devolver a Byte a su esquina" data-tooltip="Devolver a Byte a su esquina"><span aria-hidden="true">⌂</span></button><button id="bbMascotPocketToggle" class="bb-mascot-control" type="button" aria-pressed="false" aria-label="Minimizar Byte al borde" title="Minimizar Byte al borde" data-tooltip="Minimizar Byte al borde"><span data-mascot-pocket-icon="true" aria-hidden="true">⇥</span></button><button id="bbWardrobeOpen" class="bb-wardrobe-control" type="button" aria-label="Personalizar mascotas" title="Abrir vestidor de mascotas" aria-controls="bbWardrobe">Personalizar</button></div><button id="aiAssistantClose" type="button" aria-label="Cerrar chat con Byte">×</button></header><div class="ai-chat" id="aiChat"><article class="ai-message assistant">¡Hola! Soy Byte, tu asistente en Byte-Bay. Puedo ayudarte a encontrar productos, ofertas y opciones similares.</article></div><div class="ai-suggestions"><button type="button" data-ai-question="¿Qué ofertas de tecnología tienen stock?">Ofertas de tecnología</button><button type="button" data-ai-question="Recomiéndame productos para el hogar">Para el hogar</button></div><div class="ai-quick-prompts" id="aiQuickPrompts" aria-label="Sugerencias rápidas de Byte"><button type="button" data-ai-prompt="Lo más vendido">Lo más vendido</button><button type="button" data-ai-prompt="Recomiéndame algo">Recomiéndame algo</button><button type="button" data-ai-prompt="Info de envíos">Info de envíos</button><a class="bb-whatsapp-quick" href="https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20vengo%20de%20su%20tienda%20web%20y%20tengo%20una%20consulta." target="_blank" rel="noopener noreferrer">Hablar con un humano en WhatsApp</a></div><form id="aiAssistantForm" data-public-form><label class="bb-honeypot" aria-hidden="true">No completar este campo<input type="text" name="website" tabindex="-1" autocomplete="off"></label><input id="aiAssistantInput" maxlength="500" placeholder="Ej.: Recomiéndame una laptop económica" aria-label="Pregunta para Byte" required><button class="btn primary" type="submit">Enviar</button></form><small>Respuestas generadas con IA según el catálogo disponible.</small></section>
   <script src="app.js?v=108"></script>
   <script src="bytebay-engagement.js?v=3"></script>
+  <script src="support.js?v=1"></script>
   <script src="site-orders.js?v=11"></script>
   <script src="site-motion.js?v=1"></script>
   <script src="site-enhancements.js?v=4"></script>
@@ -804,7 +829,7 @@
   <script src="site-atmosphere.js?v=11"></script>
   <script src="site-settings.js?v=6"></script>
   <script src="site-privacy.js?v=9"></script>
-  <script src="site-a11y.js?v=3"></script>
+  <script src="site-a11y.js?v=4"></script>
   <script src="byte-companion.js?v=10"></script>
   <script src="streak-companion.js?v=9"></script>
   <script src="mascot-squad.js?v=8"></script>

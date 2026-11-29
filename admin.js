@@ -47,6 +47,7 @@ async function validarSesion(){
   $('#adminClientsTab').classList.toggle('hidden',rol!=='jefe');
   $('#adminAccessTab').classList.toggle('hidden',rol!=='jefe');
   $('#adminVisitorsTab').classList.toggle('hidden',rol!=='jefe');
+  $('#adminSupportTab').classList.toggle('hidden',rol!=='jefe');
   mostrarSeccion('resumen');
 }
 function mostrarAcceso(mensaje=''){$('#adminLogin').classList.remove('hidden');$('#adminApp').classList.add('hidden');$('#adminLoginStatus').textContent=mensaje;}
@@ -71,6 +72,7 @@ function mostrarSeccion(seccion){
   if(seccion==='personal'&&rolPersonal==='jefe') cargarPersonal();
   if(seccion==='accesos'&&rolPersonal==='jefe') cargarAccesosIP();
   if(seccion==='visitantes'&&rolPersonal==='jefe') cargarVisitantes();
+  if(seccion==='soporte'&&rolPersonal==='jefe') window.bbCargarSoporte?.();
   if(seccion==='auditoria') window.bbCargarAuditoria?.();
 }
 
@@ -120,6 +122,7 @@ document.querySelectorAll('[data-admin-tab]').forEach(boton=>boton.onclick=()=>{
   if(seccion==='roles'&&rolPersonal!=='jefe')return;
   if(seccion==='accesos'&&rolPersonal!=='jefe')return;
   if(seccion==='visitantes'&&rolPersonal!=='jefe')return;
+  if(seccion==='soporte'&&rolPersonal!=='jefe')return;
   mostrarSeccion(seccion);
   if(seccion==='roles')cargarRolesRBAC();
   if(seccion==='packs')cargarPacks();

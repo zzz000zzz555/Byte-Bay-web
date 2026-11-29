@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="styles.css?v=15">
   <link rel="stylesheet" href="admin.css?v=4">
   <link rel="stylesheet" href="admin-enhancements.css?v=4">
+  <link rel="stylesheet" href="support.css?v=1">
   <link rel="stylesheet" href="admin-pro.css?v=4">
   <link rel="stylesheet" href="receipt-world.css?v=1">
   <link rel="stylesheet" href="contrast-fixes.css?v=4">
@@ -75,6 +76,7 @@
         <button data-admin-tab="pedidos" id="adminOrdersTab">Pedidos</button>
         <button data-admin-tab="movimientos">Movimientos</button>
         <button data-admin-tab="reclamos">Reclamaciones</button>
+        <button data-admin-tab="soporte" id="adminSupportTab">Soporte</button>
         <button data-admin-tab="auditoria" id="adminAuditTab">Auditoría</button>
         <button data-admin-tab="marca" id="adminBrandTab">Marca</button>
         <button data-admin-tab="personal" id="adminPeopleTab">Personal</button>
@@ -282,6 +284,49 @@
           <button class="btn secondary" id="refreshClaims" type="button">Aplicar filtros</button>
         </div>
         <div id="adminClaimsList" class="admin-list admin-card" aria-live="polite"></div>
+      </section>
+
+      <section class="hidden" data-admin-section="soporte">
+        <div class="admin-section-head">
+          <div><h2>Soporte</h2><p>Mensajes enviados desde la tienda. Filtra por estado, canal, texto, fecha, IP, red, visitante o cuenta.</p></div>
+          <div class="admin-head-actions">
+            <button class="btn secondary" id="supportResetFilters" type="button">Limpiar filtros</button>
+            <button class="btn primary" id="supportRefresh" type="button">Actualizar</button>
+          </div>
+        </div>
+        <div class="admin-metrics">
+          <div><strong id="supportTotal">0</strong><span>Mensajes</span></div>
+          <div><strong id="supportNuevos">0</strong><span>Nuevos</span></div>
+          <div><strong id="supportProceso">0</strong><span>En proceso</span></div>
+          <div><strong id="supportHoy">0</strong><span>Recibidos hoy</span></div>
+          <div><strong id="supportBaneados">0</strong><span>Origen baneado</span></div>
+        </div>
+        <div class="support-filters">
+          <label><span>Buscar</span><input id="supportSearch" placeholder="Nombre, correo, asunto, mensaje, visitante, IP o red"></label>
+          <label><span>Estado</span><select id="supportStateFilter">
+            <option value="todos">Todos</option>
+            <option value="nuevo">Nuevo</option>
+            <option value="en_proceso">En proceso</option>
+            <option value="resuelto">Resuelto</option>
+            <option value="cerrado">Cerrado</option>
+            <option value="spam">Spam</option>
+          </select></label>
+          <label><span>Canal</span><select id="supportChannelFilter">
+            <option value="todos">Todos</option>
+            <option value="web">Web</option>
+            <option value="whatsapp">WhatsApp</option>
+          </select></label>
+          <label><span>Origen</span><select id="supportBanFilter">
+            <option value="todos">Todos</option>
+            <option value="si">Baneados</option>
+            <option value="no">Sin baneo</option>
+          </select></label>
+          <label><span>Desde</span><input id="supportFrom" type="date"></label>
+          <label><span>Hasta</span><input id="supportTo" type="date"></label>
+        </div>
+        <p class="admin-help" id="supportFilterCount">0 mensajes</p>
+        <div id="supportList" class="admin-list admin-card" aria-live="polite"></div>
+        <p class="admin-status" id="supportStatus" aria-live="polite"></p>
       </section>
 
       <section class="hidden" data-admin-section="auditoria">
@@ -642,9 +687,10 @@
     </form>
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
-  <script src="admin.js?v=26"></script>
+  <script src="admin.js?v=27"></script>
+  <script src="admin-support.js?v=1"></script>
   <script src="admin-enhancements.js?v=5"></script>
-  <script src="admin-pro.js?v=2"></script>
+  <script src="admin-pro.js?v=3"></script>
   <script src="admin-dashboard.js?v=2"></script>
   <script src="site-inspection-guard.js?v=1"></script>
 </body>
