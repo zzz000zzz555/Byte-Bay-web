@@ -265,9 +265,29 @@ QA en navegador con RPC simuladas y sin datos reales ni compras:
 | Respuesta `baneado:true` | Overlay «Acceso bloqueado» y ningún evento posterior |
 | Consola | 0 errores; 0 IDs duplicados en el panel |
 
-La migración de visitantes y baneos sigue pendiente de ejecutar en Supabase producción; sin ella las RPC nuevas responden `404`.
+La migración de visitantes y baneos ya fue ejecutada en Supabase producción: «Visitantes recientes» muestra eventos y cuentas, y el error `PGRST202` quedó resuelto.
 
-Para ejecutar ambas migraciones de una sola vez se dejó `APLICAR_EN_SUPABASE.sql` en la raíz de `infra-bytebay`. El archivo empieza por el guard de IP del panel y continúa con visitantes y baneos. Solo debe pegarse en Supabase Dashboard > SQL Editor > New query y ejecutarse una vez. Los eventos anteriores a esa ejecución no se recuperan.
+Para ejecutar las migraciones de una sola vez se dejó `APLICAR_EN_SUPABASE.sql` en la raíz de `infra-bytebay`. El archivo empieza por el guard de IP del panel, continúa con visitantes y baneos y termina con soporte. Solo debe pegarse en Supabase Dashboard > SQL Editor > New query y ejecutarse una vez por migración nueva. Los eventos anteriores a la aplicación del historial no se recuperan.
+
+### 5.4 Verificación del módulo de soporte (29 de noviembre)
+
+Banco local ejecutado con PGlite sobre `20261130000000_bytebay_visitantes_baneos.sql` y `20261201000000_bytebay_soporte.sql`.
+
+| Prueba | Resultado |
+|---|---|
+| Checks totales | 76/76, 0 fallos |
+| Envío público | `bb_soporte_enviar` guarda mensajes sin exigir cuenta |
+| Datos sensibles | IP completa nunca se almacena; se guardan `ip_hash`, `ip_red` e `ip_etiqueta` |
+| Asociación | `visitor_id` y `customer_id` se conservan cuando están disponibles |
+| Validación | Correo inválido y mensaje menor a 10 caracteres se rechazan |
+| Límites | 5 mensajes por hora y visitante, 6 por IP y 2 por correo en 2 minutos |
+| Panel | Resumen y listado devuelven estado, canal, baneo, fechas y datos de cuenta |
+| Búsqueda | Filtra por texto, visitante, IP, red, hash e ID o correo de cuenta |
+| Estados | `bb_admin_soporte_estado` cambia a `nuevo`, `en_proceso`, `resuelto`, `cerrado` o `spam` y registra lectura |
+| Baneo desde soporte | El panel reutiliza `bb_admin_baneo_guardar` y `cambiar_estado_cliente_jefe` |
+| Permisos | `anon` puede enviar, pero no leer; empleado no consulta ni modifica; solo `jefe` usa el panel |
+
+La migración de soporte queda pendiente de ejecutar en Supabase producción; hasta entonces las RPC `bb_soporte_*` responden `404`.
 
 ---
 
@@ -334,6 +354,7 @@ Estas acciones necesitan decisiones o claves que solo el propietario puede aport
 | `supabase/functions/asistente-bytebay/index.ts` | Asistente con cascada de modelos, reintentos y salida JSON estructurada. |
 | `supabase/migrations/20261129000000_bytebay_admin_ip_access.sql` | Guard de IP/CIDR dentro de Supabase, RPC de gestión y envolturas de las 38 RPC administrativas. |
 | `supabase/migrations/20261130000000_bytebay_visitantes_baneos.sql` | Eventos de visita, baneos por IP/CIDR/hash/visitante/cuenta, guards de login y checkout, y RPC del panel de visitantes. |
+| `supabase/migrations/20261201000000_bytebay_soporte.sql` | Mensajes de soporte en BD, envío público limitado, panel con filtros y acciones de baneo. |
 
 ---
 
