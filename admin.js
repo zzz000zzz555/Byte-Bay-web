@@ -39,12 +39,13 @@ async function validarSesion(){
   const {data:{session}}=await supabaseClient.auth.getSession();
   if(!session) return mostrarAcceso();
   const {data:rol,error}=await supabaseClient.rpc('mi_rol_personal');
-  if(error||!rol){await supabaseClient.auth.signOut();return mostrarAcceso('La cuenta no pertenece al personal autorizado.');}
+  if(error||!rol){await supabaseClient.auth.signOut();return mostrarAcceso(error?.message||'La cuenta no pertenece al personal autorizado.');}
   rolPersonal=rol;
   $('#adminLogin').classList.add('hidden');$('#adminApp').classList.remove('hidden');
   $('#adminRole').textContent=`Sesión: ${session.user.email} · ${rol}`;
   $('#adminPeopleTab').classList.toggle('hidden',rol!=='jefe');
   $('#adminClientsTab').classList.toggle('hidden',rol!=='jefe');
+  $('#adminAccessTab').classList.toggle('hidden',rol!=='jefe');
   mostrarSeccion('resumen');
 }
 function mostrarAcceso(mensaje=''){$('#adminLogin').classList.remove('hidden');$('#adminApp').classList.add('hidden');$('#adminLoginStatus').textContent=mensaje;}
@@ -67,6 +68,7 @@ function mostrarSeccion(seccion){
   if(seccion==='pedidos') cargarPedidosAdmin();
   if(seccion==='movimientos'){if(window.bbCargarMovimientosFiltrados) window.bbCargarMovimientosFiltrados(); else cargarMovimientos();}
   if(seccion==='personal'&&rolPersonal==='jefe') cargarPersonal();
+  if(seccion==='accesos'&&rolPersonal==='jefe') cargarAccesosIP();
   if(seccion==='auditoria') window.bbCargarAuditoria?.();
 }
 
@@ -114,6 +116,7 @@ document.querySelectorAll('[data-admin-tab]').forEach(boton=>boton.onclick=()=>{
   const seccion=boton.dataset.adminTab;
   if(seccion==='personal'&&rolPersonal!=='jefe')return;
   if(seccion==='roles'&&rolPersonal!=='jefe')return;
+  if(seccion==='accesos'&&rolPersonal!=='jefe')return;
   mostrarSeccion(seccion);
   if(seccion==='roles')cargarRolesRBAC();
   if(seccion==='packs')cargarPacks();
@@ -567,6 +570,108 @@ document.querySelector('#adminRoleForm')?.addEventListener('submit',async e=>{
   cargarRolesRBAC();
 });
 document.querySelector('#adminRefreshRoles')?.addEventListener('click',cargarRolesRBAC);
+
+let reglasAccesoIP=[],ipActualAcceso='',reglaAccesoEditando=null;
+function estadoAcceso(mensaje){const elemento=$('#accessStatus');if(elemento)elemento.textContent=mensaje;}
+function reiniciarFormularioAcceso(){
+  reglaAccesoEditando=null;
+  $('#accessRuleAction').value='permitir';
+  $('#accessRuleIp').value='';
+  $('#accessRuleDescription').value='';
+  $('#accessRuleActive').checked=true;
+  const boton=$('#accessSaveRule');
+  if(boton)boton.textContent='Guardar regla';
+}
+function renderizarReglasAcceso(){
+  const lista=$('#accessRulesList');
+  if(!lista)return;
+  lista.innerHTML=reglasAccesoIP.length?reglasAccesoIP.map(regla=>`
+    <article class="admin-list-item">
+      <div><strong>${regla.accion==='permitir'?'Permitir':'Denegar'} ${escapar(regla.ip_red)}</strong><span>${escapar(regla.descripcion||'Sin descripción')} · ${regla.activo?'Activa':'Inactiva'}</span></div>
+      <div class="admin-actions">
+        <button class="btn secondary" type="button" data-editar-regla="${regla.id}">Editar</button>
+        <button class="btn secondary" type="button" data-toggle-regla="${regla.id}">${regla.activo?'Desactivar':'Activar'}</button>
+        <button class="icon-btn" type="button" data-eliminar-regla="${regla.id}" aria-label="Eliminar regla">×</button>
+      </div>
+    </article>`).join(''):'Sin reglas guardadas. El modo abierto no bloquea a nadie.';
+  lista.querySelectorAll('[data-editar-regla]').forEach(boton=>boton.onclick=()=>{
+    const regla=reglasAccesoIP.find(r=>r.id===Number(boton.dataset.editarRegla));
+    if(!regla)return;
+    reglaAccesoEditando=regla.id;
+    $('#accessRuleAction').value=regla.accion;
+    $('#accessRuleIp').value=regla.ip_red.includes('/')?regla.ip_red.split('/')[0]:regla.ip_red;
+    $('#accessRuleDescription').value=regla.descripcion||'';
+    $('#accessRuleActive').checked=Boolean(regla.activo);
+    $('#accessSaveRule').textContent='Actualizar regla';
+    $('#accessRuleIp').focus();
+  });
+  lista.querySelectorAll('[data-toggle-regla]').forEach(boton=>boton.onclick=async()=>{
+    const regla=reglasAccesoIP.find(r=>r.id===Number(boton.dataset.toggleRegla));
+    if(!regla)return;
+    const {error}=await supabaseClient.rpc('bb_admin_ip_guardar_regla',{
+      p_id:regla.id,p_accion:regla.accion,p_ip_red:regla.ip_red,
+      p_descripcion:regla.descripcion||null,p_activo:!regla.activo
+    });
+    if(error)return estadoAcceso(error.message);
+    estadoAcceso(regla.activo?'Regla desactivada.':'Regla activada.');
+    cargarAccesosIP();
+  });
+  lista.querySelectorAll('[data-eliminar-regla]').forEach(boton=>boton.onclick=async()=>{
+    const id=Number(boton.dataset.eliminarRegla);
+    if(!window.confirm('¿Eliminar esta regla de acceso?'))return;
+    const {error}=await supabaseClient.rpc('bb_admin_ip_eliminar_regla',{p_id:id});
+    if(error)return estadoAcceso(error.message);
+    estadoAcceso('Regla eliminada.');
+    if(reglaAccesoEditando===id)reiniciarFormularioAcceso();
+    cargarAccesosIP();
+  });
+}
+async function cargarAccesosIP(){
+  if(rolPersonal!=='jefe')return;
+  const {data,error}=await supabaseClient.rpc('bb_admin_ip_estado');
+  if(error){estadoAcceso('No se pudo cargar el estado de accesos: '+error.message);return;}
+  ipActualAcceso=data?.ip_actual||'';
+  $('#accessCurrentIp').textContent=ipActualAcceso?`IP actual: ${ipActualAcceso}`:'IP actual: no disponible';
+  $('#accessDecision').textContent=data?.ip_permitida?'Regla activa: esta IP puede entrar':'Regla activa: esta IP está bloqueada';
+  $('#accessMode').value=data?.modo||'abierto';
+  $('#accessMessage').value=data?.mensaje||'';
+  reglasAccesoIP=Array.isArray(data?.reglas)?data.reglas:[];
+  renderizarReglasAcceso();
+}
+$('#adminRefreshAccess')?.addEventListener('click',cargarAccesosIP);
+$('#accessSaveConfig')?.addEventListener('click',async()=>{
+  estadoAcceso('Guardando modo…');
+  const {error}=await supabaseClient.rpc('bb_admin_ip_guardar_config',{
+    p_modo:$('#accessMode').value,
+    p_mensaje:$('#accessMessage').value.trim()||null
+  });
+  if(error)return estadoAcceso(error.message);
+  estadoAcceso('Modo guardado.');
+  cargarAccesosIP();
+});
+$('#accessUseMyIp')?.addEventListener('click',()=>{
+  if(!ipActualAcceso){estadoAcceso('No se pudo determinar la IP actual.');return;}
+  const sufijo=ipActualAcceso.includes(':')?'/128':'/32';
+  $('#accessRuleAction').value='permitir';
+  $('#accessRuleIp').value=ipActualAcceso+sufijo;
+  estadoAcceso('IP actual cargada en el formulario.');
+});
+$('#accessSaveRule')?.addEventListener('click',async()=>{
+  const ip=$('#accessRuleIp').value.trim();
+  if(!ip){estadoAcceso('Escribe una IP o red CIDR.');return;}
+  estadoAcceso('Guardando regla…');
+  const {error}=await supabaseClient.rpc('bb_admin_ip_guardar_regla',{
+    p_id:reglaAccesoEditando,
+    p_accion:$('#accessRuleAction').value,
+    p_ip_red:ip,
+    p_descripcion:$('#accessRuleDescription').value.trim()||null,
+    p_activo:$('#accessRuleActive').checked
+  });
+  if(error)return estadoAcceso(error.message);
+  estadoAcceso('Regla guardada.');
+  reiniciarFormularioAcceso();
+  cargarAccesosIP();
+});
 
 // Estado de productos seleccionados para el pack
 let packSelected = [];

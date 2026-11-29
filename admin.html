@@ -82,6 +82,7 @@
         <button data-admin-tab="packs" id="adminPacksTab">Packs</button>
         <button data-admin-tab="analisis" id="adminAnalisisTab">Análisis</button>
         <button data-admin-tab="roles" id="adminRolesTab">Roles y credenciales</button>
+        <button data-admin-tab="accesos" id="adminAccessTab">Accesos por IP</button>
       </nav>
       <button id="adminChangePassword" class="admin-logout" type="button" style="margin-bottom:8px">Cambiar contraseña</button>
       <button id="adminLogout" class="admin-logout">Cerrar sesión</button>
@@ -393,6 +394,37 @@
         </div>
       </section>
 
+      <section class="hidden" data-admin-section="accesos">
+        <div class="admin-section-head"><div><h2>Accesos por IP</h2><p>Bloquea el panel desde redes no autorizadas. La validación ocurre dentro de Supabase, no en este navegador.</p></div><button class="btn secondary" id="adminRefreshAccess" type="button">Actualizar</button></div>
+        <div class="admin-card admin-form admin-form-narrow">
+          <h3>Estado del bloqueo</h3>
+          <p class="admin-help" id="accessCurrentIp">IP actual: cargando…</p>
+          <p class="admin-help" id="accessDecision">Regla activa: cargando…</p>
+          <label><span>Modo</span><select id="accessMode"><option value="abierto">Abierto (sin bloqueo)</option><option value="solo_permitidos">Solo IPs permitidas</option></select></label>
+          <label><span>Mensaje para accesos bloqueados</span><input id="accessMessage" maxlength="160"></label>
+          <button class="btn primary" id="accessSaveConfig" type="button">Guardar modo</button>
+          <p class="admin-status" id="accessStatus" aria-live="polite"></p>
+          <p class="admin-help">No se consulta ip-api ni ningún servicio de geolocalización. Solo se usa la IP que Supabase recibe en la cabecera de cada petición.</p>
+        </div>
+        <div class="admin-two-columns">
+          <div class="admin-card admin-form">
+            <h3>Agregar regla</h3>
+            <label><span>Acción</span><select id="accessRuleAction"><option value="permitir">Permitir</option><option value="denegar">Denegar</option></select></label>
+            <label><span>IP o red CIDR</span><input id="accessRuleIp" placeholder="181.45.20.7 o 181.45.20.0/24"></label>
+            <label><span>Descripción</span><input id="accessRuleDescription" maxlength="120" placeholder="Oficina, casa, VPN…"></label>
+            <label><input id="accessRuleActive" type="checkbox" checked> Regla activa</label>
+            <div class="admin-head-actions">
+              <button class="btn primary" id="accessSaveRule" type="button">Guardar regla</button>
+              <button class="btn secondary" id="accessUseMyIp" type="button">Usar mi IP actual</button>
+            </div>
+          </div>
+          <div class="admin-card">
+            <h3>Reglas guardadas</h3>
+            <div id="accessRulesList" class="admin-list"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="hidden" data-admin-section="clientes">
         <div class="admin-section-head">
           <div><h2>Clientes</h2><p>Consulta, filtra por fecha de registro y administra el estado de las cuentas.</p></div>
@@ -523,7 +555,7 @@
     </form>
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
-  <script src="admin.js?v=22"></script>
+  <script src="admin.js?v=23"></script>
   <script src="admin-enhancements.js?v=5"></script>
   <script src="admin-pro.js?v=2"></script>
   <script src="admin-dashboard.js?v=2"></script>
