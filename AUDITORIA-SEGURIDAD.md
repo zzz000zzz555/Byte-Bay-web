@@ -193,6 +193,49 @@ Se conservaron todos los `id`, clases y contratos de `admin.js`, por lo que ning
 | Responsive 390 px / 768 px | 0 desbordamiento horizontal; tabla de clientes con scroll interno (309/712 px); diálogo de 337 px dentro del viewport |
 | Consola del panel | 0 mensajes ni errores tras login y navegación completa |
 
+### 5.2 Verificación del bloqueo por IP (29 de noviembre)
+
+Banco local ejecutado con PostgreSQL embebido (PGlite) sobre la migración real `20261129000000_bytebay_admin_ip_access.sql`, con 38 RPC del panel reemplazadas por implementaciones de prueba equivalentes.
+
+| Prueba | Resultado |
+|---|---|
+| Migración aplicada dos veces | Éxito; idempotente |
+| RPC protegidas | 38/38 envueltas |
+| Modo abierto con regla de denegación | La IP sin regla entra; el modo abierto ignora reglas |
+| Modo estricto con IP permitida | Entra |
+| Modo estricto con IP sin regla | Bloqueada con `Acceso bloqueado por Byte Bay` |
+| Denegación por CIDR | Bloqueada |
+| Permiso por CIDR | IP del rango entra |
+| Denegación específica sobre CIDR | La IP denegada queda fuera; las demás del CIDR siguen entrando |
+| IPv6 por CIDR y denegación `/128` | Permite y bloquea según la regla más específica |
+| `x-forwarded-for` con varias IP | Se usa la primera |
+| Cabecera ausente o inválida en modo estricto | Bloqueada |
+| Empleado activo con IP permitida | Entra, pero no ejecuta RPC de jefe ni consulta reglas |
+| Cuenta ajena al personal o sin sesión | Bloqueada por rol/sesión |
+| Jefe con IP no permitida | Bloqueado igual que cualquier otro usuario |
+| `authenticated` contra `_sin_ip`, tabla de reglas y configuración privada | `permission denied` |
+| `anon` contra RPC internas | `permission denied` |
+| `anon` contra RPC pública y tabla pública de la tienda | Acceso normal conservado |
+| Modo inválido, IP inválida y acción inválida | Rechazados con mensaje propio |
+| Activar modo estricto sin reglas de permitir | Rechazado |
+| Eliminar la última IP permitida en modo estricto | Rechazado |
+| Recuperación por SQL Editor | `modo='abierto'` restaura el acceso |
+
+Pruebas en el sitio publicado con RPC simuladas, sin datos reales ni inicios de sesión válidos:
+
+| Prueba | Resultado |
+|---|---|
+| `admin.js?v=23` publicado | Presente |
+| Pestaña y sección «Accesos por IP» para `jefe` | Visibles y funcionales |
+| «Usar mi IP actual» | Carga `203.0.113.10/32` y acción `permitir` |
+| Guardar modo y regla | Estado y lista actualizados; RPC esperadas y en orden |
+| Respuesta de bloqueo de `mi_rol_personal` | Login visible, panel oculto, `signOut()` ejecutado y mensaje del servidor mostrado |
+| Sesión de empleado | Pestañas de jefe y «Accesos por IP» ocultas; no se puede abrir la sección |
+| Consola y red del panel | 0 errores de consola, 0 peticiones fallidas o 4xx/5xx |
+| Tienda pública | 12 tarjetas, catálogo cargado, APIs de mascotas intactas, 0 errores de consola y 0 peticiones fallidas |
+
+La migración todavía no aparece en Supabase producción: la RPC `bb_admin_ip_estado` responde `404` con la publishable key. El guard real empezará a aplicar únicamente después de ejecutar la migración en el SQL Editor.
+
 ---
 
 ## 6. APIs y servicios recomendados
@@ -256,6 +299,7 @@ Estas acciones necesitan decisiones o claves que solo el propietario puede aport
 | `_headers` / `vercel.json` | Cabeceras de seguridad para Netlify/Cloudflare y Vercel. |
 | `app.js` | Escapado de HTML, validación de imágenes y asistente con reintentos. |
 | `supabase/functions/asistente-bytebay/index.ts` | Asistente con cascada de modelos, reintentos y salida JSON estructurada. |
+| `supabase/migrations/20261129000000_bytebay_admin_ip_access.sql` | Guard de IP/CIDR dentro de Supabase, RPC de gestión y envolturas de las 38 RPC administrativas. |
 
 ---
 
