@@ -55,12 +55,17 @@ Deno.serve(async request => {
       return json({ error: 'Inicia sesión con una cuenta Byte Bay para comprar' }, 401, headers)
     }
 
-    const { data: sesion, error: sesionError } = await admin.rpc('bb_validar_sesion', {
-      p_access_token: sesionToken
+    const ipCliente = text(request.headers.get('x-forwarded-for')).split(',')[0].trim().slice(0, 45) || null
+    const { data: sesion, error: sesionError } = await admin.rpc('bb_validar_sesion_con_ip', {
+      p_access_token: sesionToken,
+      p_ip: ipCliente
     })
     if (sesionError) {
       console.error('crear-pago-culqi: no se pudo validar la sesión Byte Bay', sesionError)
       return json({ error: 'No se pudo validar tu cuenta. Inténtalo nuevamente.' }, 503, headers)
+    }
+    if (sesion?.reason) {
+      return json({ error: 'Tu acceso no está autorizado para comprar. Comunícate con soporte.' }, 403, headers)
     }
 
     const customerId = Number(sesion?.customer_id)

@@ -236,6 +236,37 @@ Pruebas en el sitio publicado con RPC simuladas, sin datos reales ni inicios de 
 
 La migración todavía no aparece en Supabase producción: la RPC `bb_admin_ip_estado` responde `404` con la publishable key. El guard real empezará a aplicar únicamente después de ejecutar la migración en el SQL Editor.
 
+### 5.3 Verificación de visitantes y baneos (29 de noviembre)
+
+Banco local ejecutado con PGlite sobre `20261130000000_bytebay_visitantes_baneos.sql`, dos veces para comprobar idempotencia.
+
+| Prueba | Resultado |
+|---|---|
+| Checks totales | 49/49, 0 fallos |
+| Eventos `page_view`, `search`, `product_view` | Registrados con `visitor_id`, hash de IP y prefijo de red |
+| Búsquedas con correo y número largo | Saneadas antes de guardar |
+| Baneo por IP, CIDR, hash de IP, visitante y cuenta | Aplicados por `bb_evaluar_baneos` |
+| Baneo expirado | Ignorado |
+| Cuenta inactiva | Bloquea login, registro y eventos; sesiones revocadas |
+| `bb_validar_sesion_con_ip` | Devuelve `valid:false` con `reason` para IP baneada |
+| RPC administrativas | Solo `jefe`; `anon` y empleado reciben `permission denied` |
+| `bb_admin_baneo_estado` | Activa y desactiva sin borrar la regla |
+| Tablas `bb_visitas_eventos` y `bb_baneos` | Sin `SELECT` directo para `anon`/`authenticated` |
+
+QA en navegador con RPC simuladas y sin datos reales ni compras:
+
+| Prueba | Resultado |
+|---|---|
+| Pestaña y sección «Visitantes» | Visibles para `jefe`, ocultas para empleado |
+| Resumen, listado, detalle y baneos | Renderizados con datos de prueba |
+| Guardar baneo por IP | RPC `bb_admin_baneo_guardar` recibió solo parámetros de prueba |
+| Tienda con RPC simuladas | Secuencia `bb_estado_acceso_visitante`, `bb_estado_reacciones`, `bb_registrar_vista`, `bb_registrar_evento_visita` |
+| Búsqueda y producto visto | Eventos `search` y `product_view` con parámetros correctos |
+| Respuesta `baneado:true` | Overlay «Acceso bloqueado» y ningún evento posterior |
+| Consola | 0 errores; 0 IDs duplicados en el panel |
+
+La migración de visitantes y baneos sigue pendiente de ejecutar en Supabase producción; sin ella las RPC nuevas responden `404`.
+
 ---
 
 ## 6. APIs y servicios recomendados
@@ -300,6 +331,7 @@ Estas acciones necesitan decisiones o claves que solo el propietario puede aport
 | `app.js` | Escapado de HTML, validación de imágenes y asistente con reintentos. |
 | `supabase/functions/asistente-bytebay/index.ts` | Asistente con cascada de modelos, reintentos y salida JSON estructurada. |
 | `supabase/migrations/20261129000000_bytebay_admin_ip_access.sql` | Guard de IP/CIDR dentro de Supabase, RPC de gestión y envolturas de las 38 RPC administrativas. |
+| `supabase/migrations/20261130000000_bytebay_visitantes_baneos.sql` | Eventos de visita, baneos por IP/CIDR/hash/visitante/cuenta, guards de login y checkout, y RPC del panel de visitantes. |
 
 ---
 
