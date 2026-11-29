@@ -1,6 +1,7 @@
-/* Byte · reacciones globales, contador de visitas y compartir productos.
-   Las tablas de Supabase no son accesibles desde el navegador: solo se
-   llaman las RPC bb_reaccionar, bb_registrar_vista y bb_estado_reacciones. */
+/* Byte · reacciones globales, contador de visitas, eventos de navegación y compartir productos.
+   Las tablas de Supabase no son accesibles desde el navegador: solo se llaman
+   las RPC bb_reaccionar, bb_registrar_vista, bb_estado_reacciones,
+   bb_estado_acceso_visitante y bb_registrar_evento_visita. */
 (function () {
   'use strict';
 
@@ -9,6 +10,9 @@
   var SITE_URL = 'https://zzz000zzz555.github.io/Byte-Bay-web/';
   var WHATSAPP_URL = 'https://wa.me/51963058461';
   var KEY_VISITANTE = 'bytebay_visitante_id';
+  var TEXTO_BLOQUEO = 'Tu acceso ha sido bloqueado. Comunícate con soporte.';
+  var ultimoEvento = {};
+  var accesoBloqueado = false;
 
   var ICONO_ARRIBA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Z"/><path d="M7 10l4.2-7.2a1.7 1.7 0 0 1 3 .8V9h5.1a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.7 20H7"/></svg>';
   var ICONO_ABAJO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Z"/><path d="M7 14l4.2 7.2a1.7 1.7 0 0 0 3-.8V15h5.1a2 2 0 0 0 2-2.4l-1.5-7A2 2 0 0 0 17.7 4H7"/></svg>';
@@ -86,11 +90,76 @@
   }
 
   function enviar(markupId, texto) {
-    if (!cliente) return Promise.resolve(null);
-    return cliente.rpc(markupId, texto).then(function (resultado) {
+    var promesa;
+    // app.js expone su cliente para que las RPC incluyan la sesión del cliente
+    // y el evento pueda asociarse a customer_id cuando corresponda.
+    if (typeof window.ByteBayVisitRPC === 'function') {
+      promesa = window.ByteBayVisitRPC(markupId, texto);
+    } else if (cliente) {
+      promesa = cliente.rpc(markupId, texto);
+    } else {
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(promesa).then(function (resultado) {
       return resultado && resultado.data ? resultado.data : null;
     }).catch(function () {
       return null;
+    });
+  }
+
+  function mostrarBloqueo(motivo) {
+    if (document.getElementById('bbAccessBlock')) return;
+    var capa = document.createElement('div');
+    capa.id = 'bbAccessBlock';
+    capa.className = 'bb-access-block';
+    var tarjeta = document.createElement('div');
+    tarjeta.className = 'bb-access-block__card';
+    tarjeta.setAttribute('role', 'alertdialog');
+    tarjeta.setAttribute('aria-modal', 'true');
+    tarjeta.setAttribute('aria-labelledby', 'bbAccessBlockTitle');
+    tarjeta.setAttribute('aria-describedby', 'bbAccessBlockMessage');
+    tarjeta.tabIndex = -1;
+    var titulo = document.createElement('h2');
+    titulo.id = 'bbAccessBlockTitle';
+    titulo.textContent = 'Acceso bloqueado';
+    var mensaje = document.createElement('p');
+    mensaje.id = 'bbAccessBlockMessage';
+    mensaje.textContent = typeof motivo === 'string' && motivo.trim() ? motivo.trim() : TEXTO_BLOQUEO;
+    var nota = document.createElement('p');
+    nota.className = 'bb-access-block__note';
+    nota.textContent = 'Si crees que es un error, comunícate con soporte.';
+    tarjeta.appendChild(titulo);
+    tarjeta.appendChild(mensaje);
+    tarjeta.appendChild(nota);
+    capa.appendChild(tarjeta);
+    document.body.appendChild(capa);
+    document.documentElement.classList.add('bb-access-block-activo');
+    tarjeta.focus();
+  }
+
+  function verificarAcceso() {
+    return enviar('bb_estado_acceso_visitante', { p_visitor_id: ID_VISITANTE }).then(function (respuesta) {
+      if (respuesta && respuesta.baneado) {
+        accesoBloqueado = true;
+        mostrarBloqueo(respuesta.motivo);
+      }
+      return respuesta;
+    });
+  }
+
+  function registrarEvento(evento, opciones) {
+    if (accesoBloqueado) return Promise.resolve(null);
+    opciones = opciones || {};
+    var ahora = Date.now();
+    var clave = evento + ':' + (opciones.producto_id || opciones.busqueda || 'pagina');
+    if (ultimoEvento[clave] && ahora - ultimoEvento[clave] < 1500) return Promise.resolve(null);
+    ultimoEvento[clave] = ahora;
+    return enviar('bb_registrar_evento_visita', {
+      p_visitor_id: ID_VISITANTE,
+      p_evento: evento,
+      p_ruta: opciones.ruta || (window.location.pathname + window.location.search),
+      p_busqueda: opciones.busqueda || null,
+      p_producto_id: opciones.producto_id || null
     });
   }
 
@@ -310,11 +379,24 @@
       observador.observe(grid, { childList: true, subtree: true });
     }
     document.addEventListener('bb:catalogo-actualizado', realzarVisibles);
+    window.addEventListener('bb:visita-busqueda', function (evento) {
+      registrarEvento('search', { busqueda: evento.detail && evento.detail.termino });
+    });
+    window.addEventListener('bb:visita-producto', function (evento) {
+      registrarEvento('product_view', {
+        producto_id: evento.detail && evento.detail.id,
+        ruta: window.location.pathname + window.location.search
+      });
+    });
     if (!enlaceProfundoHecho) {
       window.setTimeout(realzarVisibles, 1500);
       window.setTimeout(realzarVisibles, 3500);
     }
-    cargarEstado().then(registrarVista);
+    verificarAcceso().then(function () {
+      return cargarEstado();
+    }).then(registrarVista).then(function () {
+      return registrarEvento('page_view');
+    });
   }
 
   window.ByteBayEngagement = {
@@ -324,7 +406,9 @@
       return reaccionar(tipo, id, document.querySelector('.bb-engage-page .bb-engage-buttons'));
     },
     actualizar: realzarVisibles,
-    urlProducto: urlProducto
+    urlProducto: urlProducto,
+    verificarAcceso: verificarAcceso,
+    registrarEvento: registrarEvento
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

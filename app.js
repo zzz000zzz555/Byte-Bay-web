@@ -268,7 +268,11 @@ const favorites=new Set(leerJSON('beruFavorites',[]));
 // La personalización y el consentimiento viven en site-privacy.js.
 // El modo local solo procesa señales en este dispositivo cuando el usuario lo autoriza.
 function puedePersonalizar(){return Boolean(window.BBPrivacy?.personalizacionActiva?.());}
-function registrarProductoVisto(id){window.BBPrivacy?.registrarVista?.(Number(id));}
+function registrarProductoVisto(id){
+  const productoId=Number(id);
+  window.BBPrivacy?.registrarVista?.(productoId);
+  window.dispatchEvent(new CustomEvent('bb:visita-producto',{detail:{id:productoId}}));
+}
 function ratingMarkup(value){
   const rating=Number(value);
   if(!Number.isFinite(rating)||rating<=0) return '<span class="rating-empty">Sin reseñas</span>';
@@ -327,6 +331,10 @@ const SUPABASE_URL='https://inwugycvtaaceugvtfpv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5cTHcYI6byM03VSffW0OlQ_JlBB8D9u';
 const supabaseReady=()=>typeof window.supabase?.createClient==='function';
 const supabaseClient=supabaseReady()?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+// bytebay-engagement.js usa este puente para que sus RPC lleven la sesión del cliente.
+window.ByteBayVisitRPC=(rpc,parametros)=>supabaseClient
+  ?supabaseClient.rpc(rpc,parametros)
+  :Promise.resolve({data:null,error:new Error('Supabase no disponible')});
 
 
 async function abrirPackModal(id){
@@ -956,6 +964,7 @@ document.querySelector('#searchForm').onsubmit=e=>{
   start=0;
   renderProducts();
   window.BBPrivacy?.registrarEvento?.('BUSQUEDA',{termino:activeQuery,categoria:activeCategory!=='all'?activeCategory:null});
+  window.dispatchEvent(new CustomEvent('bb:visita-busqueda',{detail:{termino:activeQuery}}));
   document.querySelector('#ofertas').scrollIntoView({behavior:'smooth'});
 };
 

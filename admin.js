@@ -2,7 +2,7 @@ const SUPABASE_URL='https://inwugycvtaaceugvtfpv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5cTHcYI6byM03VSffW0OlQ_JlBB8D9u';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let rolPersonal='';
-let productosCatalogo=[],lotesInventario=[],ofertasRegistradas=[],movimientosRegistrados=[],personalRegistrado=[];
+let productosCatalogo=[],lotesInventario=[],ofertasRegistradas=[],movimientosRegistrados=[],personalRegistrado=[],visitantesRegistrados=[],baneosRegistrados=[],visitanteSeleccionado='';
 const imagenesProductos=new Map();
 const imagenPredeterminada='imagen-producto-predeterminada.svg';
 const $=selector=>document.querySelector(selector);
@@ -46,6 +46,7 @@ async function validarSesion(){
   $('#adminPeopleTab').classList.toggle('hidden',rol!=='jefe');
   $('#adminClientsTab').classList.toggle('hidden',rol!=='jefe');
   $('#adminAccessTab').classList.toggle('hidden',rol!=='jefe');
+  $('#adminVisitorsTab').classList.toggle('hidden',rol!=='jefe');
   mostrarSeccion('resumen');
 }
 function mostrarAcceso(mensaje=''){$('#adminLogin').classList.remove('hidden');$('#adminApp').classList.add('hidden');$('#adminLoginStatus').textContent=mensaje;}
@@ -69,6 +70,7 @@ function mostrarSeccion(seccion){
   if(seccion==='movimientos'){if(window.bbCargarMovimientosFiltrados) window.bbCargarMovimientosFiltrados(); else cargarMovimientos();}
   if(seccion==='personal'&&rolPersonal==='jefe') cargarPersonal();
   if(seccion==='accesos'&&rolPersonal==='jefe') cargarAccesosIP();
+  if(seccion==='visitantes'&&rolPersonal==='jefe') cargarVisitantes();
   if(seccion==='auditoria') window.bbCargarAuditoria?.();
 }
 
@@ -117,6 +119,7 @@ document.querySelectorAll('[data-admin-tab]').forEach(boton=>boton.onclick=()=>{
   if(seccion==='personal'&&rolPersonal!=='jefe')return;
   if(seccion==='roles'&&rolPersonal!=='jefe')return;
   if(seccion==='accesos'&&rolPersonal!=='jefe')return;
+  if(seccion==='visitantes'&&rolPersonal!=='jefe')return;
   mostrarSeccion(seccion);
   if(seccion==='roles')cargarRolesRBAC();
   if(seccion==='packs')cargarPacks();
@@ -146,7 +149,7 @@ async function cargarCatalogo(){
   if(selMarca) selMarca.innerHTML='<option value="">Sin marca</option>'+marcasUnicas.map(m=>`<option value="${escapar(m)}">${escapar(m)}</option>`).join('');
   renderizarCatalogo();
 }
-function renderizarCatalogo(){const texto=$('#productSearch').value.trim().toLowerCase(),categoria=$('#productCategoryFilter').value;const datos=productosCatalogo.filter(p=>(!categoria||p.categoria===categoria)&&(!texto||`${p.codigo} ${p.nombre} ${p.marca||''}`.toLowerCase().includes(texto)));const lista=$('#adminCatalogList');lista.innerHTML=datos.length?datos.map(p=>`<article class="admin-list-item"><img src="${escapar(imagenProducto(p.id,p.nombre))}" alt="${escapar(p.nombre)}"><div><strong>${escapar(p.nombre)}</strong><span>${escapar(p.codigo)} � ${escapar(p.categoria)} � S/ ${Number(p.precio_venta).toFixed(2)} � ${p.existencias} unidades</span></div><div class="admin-actions"><button class="icon-btn" data-edit-product="${p.id}" title="Editar">✎</button><button class="icon-btn" data-toggle-product="${p.id}" data-active="${p.activo!==false}" title="${p.activo!==false?'Desactivar':'Activar'}">${p.activo!==false?'◉':'⊘'}</button></div></article>`).join(''):'No hay productos que coincidan con el filtro.';lista.querySelectorAll('[data-toggle-product]').forEach(boton=>boton.onclick=async()=>{const id=Number(boton.dataset.toggleProduct);const activo=boton.dataset.active!=='true';try{await supabaseClient.rpc('cambiar_estado_producto_personal',{p_id:id,p_activo:activo});informar(activo?'Producto activado.':'Producto desactivado.');cargarCatalogo();}catch(e){informar(e.message);}});
+function renderizarCatalogo(){const texto=$('#productSearch').value.trim().toLowerCase(),categoria=$('#productCategoryFilter').value;const datos=productosCatalogo.filter(p=>(!categoria||p.categoria===categoria)&&(!texto||`${p.codigo} ${p.nombre} ${p.marca||''}`.toLowerCase().includes(texto)));const lista=$('#adminCatalogList');lista.innerHTML=datos.length?datos.map(p=>`<article class="admin-list-item"><img src="${escapar(imagenProducto(p.id,p.nombre))}" alt="${escapar(p.nombre)}"><div><strong>${escapar(p.nombre)}</strong><span>${escapar(p.codigo)} � ${escapar(p.categoria)} � S/ ${Number(p.precio_venta).toFixed(2)} � ${p.existencias} unidades</span></div><div class="admin-actions"><button class="icon-btn" data-edit-product="${p.id}" title="Editar">Editar</button><button class="icon-btn" data-toggle-product="${p.id}" data-active="${p.activo!==false}" title="${p.activo!==false?'Desactivar':'Activar'}">${p.activo!==false?'Desactivar':'Activar'}</button></div></article>`).join(''):'No hay productos que coincidan con el filtro.';lista.querySelectorAll('[data-toggle-product]').forEach(boton=>boton.onclick=async()=>{const id=Number(boton.dataset.toggleProduct);const activo=boton.dataset.active!=='true';try{await supabaseClient.rpc('cambiar_estado_producto_personal',{p_id:id,p_activo:activo});informar(activo?'Producto activado.':'Producto desactivado.');cargarCatalogo();}catch(e){informar(e.message);}});
 lista.querySelectorAll('[data-edit-product]').forEach(boton=>boton.onclick=()=>{const p=productosCatalogo.find(item=>item.id===Number(boton.dataset.editProduct));$('#adminProductId').value=p.id;$('#adminProductCode').value=p.codigo;$('#adminProductName').value=p.nombre;$('#adminProductCategory').value=p.categoria;$('#adminProductBrand').value=p.marca||'';$('#adminProductImage').value=p.url_imagen||'';$('#adminProductPrice').value=p.precio_venta;$('#adminProductStock').value=p.existencias;$('#adminProductExpiry').value=p.fecha_vencimiento||'';$('#adminProductHeading').textContent=`Editar: ${p.nombre}`;mostrarVistaPrevia('#adminProductPreview','#adminProductPreviewEmpty',p.url_imagen);window.scrollTo({top:0,behavior:'smooth'});
   // cargar angulos existentes
   (async()=>{const {data}=await supabaseClient.from('product_media').select('url,angulo').eq('id_producto',p.id);const map={};(data||[]).forEach(m=>{map[(m.angulo||'').toLowerCase()]=m.url;});document.querySelector('#adminImgRight').value=map['derecho']||'';document.querySelector('#adminImgLeft').value=map['izquierdo']||'';document.querySelector('#adminImgBack').value=map['posterior']||'';document.querySelector('#adminImgDetail').value=map['detalle']||'';document.querySelector('#adminProductVideo').value=p.video_url||'';})();});}
@@ -673,6 +676,160 @@ $('#accessSaveRule')?.addEventListener('click',async()=>{
   cargarAccesosIP();
 });
 
+function estadoBaneo(mensaje){const elemento=$('#banStatus');if(elemento)elemento.textContent=mensaje;}
+function fechaVisitante(valor){if(!valor)return '-';const fecha=new Date(valor);return Number.isNaN(fecha.getTime())?String(valor):fecha.toLocaleString('es-PE');}
+function visitanteCorto(id){const texto=String(id||'');return texto.length>18?texto.slice(0,18)+'…':texto;}
+const ETIQUETAS_EVENTO={page_view:'Página vista',search:'Búsqueda',product_view:'Producto visto',login:'Ingreso',checkout:'Checkout',reclamo:'Reclamo'};
+
+function renderizarResumenVisitantes(resumen={}){
+  const numero=valor=>Number(valor||0).toLocaleString('es-PE');
+  $('#visitorVisitsToday').textContent=numero(resumen.visitas_hoy);
+  $('#visitorVisitorsToday').textContent=numero(resumen.visitantes_hoy);
+  $('#visitorSearchesToday').textContent=numero(resumen.busquedas_hoy);
+  $('#visitorOnline').textContent=numero(resumen.en_linea);
+}
+
+function renderizarVisitantes(){
+  const lista=$('#visitorList');
+  if(!lista)return;
+  lista.innerHTML=visitantesRegistrados.length?visitantesRegistrados.map(visitante=>`
+    <article class="admin-list-item">
+      <div><strong>${escapar(visitanteCorto(visitante.visitor_id))}${visitante.baneado?' · Baneado':''}</strong><span>${escapar(visitante.ip_red||'IP no disponible')} · ${Number(visitante.eventos||0)} eventos · ${Number(visitante.busquedas||0)} búsquedas · ${escapar(fechaVisitante(visitante.ultima))}</span></div>
+      <div class="admin-actions"><button class="btn secondary" type="button" data-ver-visitante="${escapar(visitante.visitor_id)}">Ver detalle</button></div>
+    </article>`).join(''):'No hay visitantes registrados todavía.';
+  lista.querySelectorAll('[data-ver-visitante]').forEach(boton=>boton.onclick=()=>verVisitante(boton.dataset.verVisitante));
+}
+
+async function verVisitante(id){
+  visitanteSeleccionado=String(id||'');
+  if(!visitanteSeleccionado)return;
+  $('#visitorDetailTitle').textContent=`Visitante ${visitanteCorto(visitanteSeleccionado)}`;
+  $('#visitorEvents').textContent='Cargando actividad…';
+  const {data,error}=await supabaseClient.rpc('bb_admin_visitante_detalle',{p_visitor_id:visitanteSeleccionado});
+  if(error){$('#visitorEvents').textContent='No se pudo cargar el detalle: '+error.message;return;}
+  const eventos=Array.isArray(data?.eventos)?data.eventos:[];
+  $('#visitorEvents').innerHTML=eventos.length?eventos.map(evento=>`
+    <article class="admin-list-item">
+      <div><strong>${escapar(ETIQUETAS_EVENTO[evento.evento]||evento.evento)}</strong><span>${escapar(evento.ruta||'Sin ruta')}${evento.busqueda?' · búsqueda: '+escapar(evento.busqueda):''}${evento.producto_id?' · producto '+escapar(evento.producto_id):''}${evento.correo?' · cuenta '+escapar(evento.correo):''}</span></div>
+      <span>${escapar(fechaVisitante(evento.creado_en))}</span>
+    </article>`).join(''):'Este visitante no tiene eventos registrados.';
+}
+
+function renderizarBaneos(){
+  const lista=$('#banList');
+  if(!lista)return;
+  lista.innerHTML=baneosRegistrados.length?baneosRegistrados.map(baneo=>`
+    <article class="admin-list-item">
+      <div><strong>${escapar(baneo.tipo)} · ${escapar(baneo.etiqueta)}</strong><span>${escapar(baneo.motivo||'Sin motivo')} · ${baneo.activo?'Activo':'Inactivo'}${baneo.expira_en?' · expira '+escapar(fechaVisitante(baneo.expira_en)):''}</span></div>
+      <div class="admin-actions">
+        <button class="btn secondary" type="button" data-baneo-toggle="${baneo.id}">${baneo.activo?'Desactivar':'Activar'}</button>
+        <button class="btn secondary" type="button" data-baneo-eliminar="${baneo.id}">Eliminar</button>
+      </div>
+    </article>`).join(''):'No hay baneos guardados.';
+  lista.querySelectorAll('[data-baneo-toggle]').forEach(boton=>boton.onclick=async()=>{
+    const baneo=baneosRegistrados.find(item=>item.id===Number(boton.dataset.baneoToggle));
+    if(!baneo)return;
+    const {error}=await supabaseClient.rpc('bb_admin_baneo_estado',{p_id:baneo.id,p_activo:!baneo.activo});
+    if(error)return estadoBaneo(error.message);
+    estadoBaneo(baneo.activo?'Baneo desactivado.':'Baneo activado.');
+    cargarVisitantes();
+  });
+  lista.querySelectorAll('[data-baneo-eliminar]').forEach(boton=>boton.onclick=async()=>{
+    const id=Number(boton.dataset.baneoEliminar);
+    if(!window.confirm('¿Eliminar este baneo? El visitante o la IP volverán a tener acceso.'))return;
+    const {error}=await supabaseClient.rpc('bb_admin_baneo_eliminar',{p_id:id});
+    if(error)return estadoBaneo(error.message);
+    estadoBaneo('Baneo eliminado.');
+    cargarVisitantes();
+  });
+}
+
+async function cargarVisitantes(){
+  if(rolPersonal!=='jefe')return;
+  estadoBaneo('Cargando visitantes…');
+  const [resumen,lista,baneos]=await Promise.all([
+    supabaseClient.rpc('bb_admin_visitantes_resumen'),
+    supabaseClient.rpc('bb_admin_visitantes_listar',{p_buscar:$('#visitorSearch').value.trim()||null,p_limite:100}),
+    supabaseClient.rpc('bb_admin_baneos_listar')
+  ]);
+  const error=resumen.error||lista.error||baneos.error;
+  if(error){estadoBaneo('No se pudo cargar la información: '+error.message);return;}
+  renderizarResumenVisitantes(resumen.data||{});
+  visitantesRegistrados=Array.isArray(lista.data)?lista.data:[];
+  baneosRegistrados=Array.isArray(baneos.data)?baneos.data:[];
+  renderizarVisitantes();
+  renderizarBaneos();
+  estadoBaneo('');
+}
+
+$('#adminRefreshVisitors')?.addEventListener('click',cargarVisitantes);
+$('#visitorSearch')?.addEventListener('keydown',evento=>{
+  if(evento.key==='Enter'){evento.preventDefault();cargarVisitantes();}
+});
+$('#banVisitorCurrent')?.addEventListener('click',()=>{
+  if(!visitanteSeleccionado){estadoBaneo('Selecciona un visitante primero.');return;}
+  $('#banType').value='visitante';
+  $('#banValue').value=visitanteSeleccionado;
+  estadoBaneo('Visitante cargado en el formulario.');
+  $('#banReason').focus();
+});
+$('#banIpCurrent')?.addEventListener('click',()=>{
+  const visitante=visitantesRegistrados.find(item=>item.visitor_id===visitanteSeleccionado);
+  if(!visitante?.ip_hash){estadoBaneo('Este visitante no tiene IP registrada.');return;}
+  $('#banType').value='ip_hash';
+  $('#banValue').value=visitante.ip_hash;
+  estadoBaneo('Hash de IP cargado en el formulario.');
+  $('#banReason').focus();
+});
+$('#banAccountCurrent')?.addEventListener('click',async()=>{
+  const visitante=visitantesRegistrados.find(item=>item.visitor_id===visitanteSeleccionado);
+  if(!visitante?.customer_id){estadoBaneo('Este visitante no tiene una cuenta de cliente asociada.');return;}
+  const motivo=window.prompt('Motivo del bloqueo de la cuenta:');
+  if(!motivo||!motivo.trim())return;
+  if(!window.confirm('¿Bloquear la cuenta y revocar sus sesiones activas?'))return;
+  const {error}=await supabaseClient.rpc('cambiar_estado_cliente_jefe',{
+    p_id:Number(visitante.customer_id),p_estado:'inactivo',p_motivo:motivo.trim()
+  });
+  if(error)return estadoBaneo(error.message);
+  estadoBaneo('Cuenta bloqueada y sesiones revocadas.');
+  cargarVisitantes();
+});
+$('#banSave')?.addEventListener('click',async()=>{
+  const valor=$('#banValue').value.trim();
+  if(!valor){estadoBaneo('Indica el valor del baneo.');return;}
+  const expira=$('#banExpires').value;
+  const tipo=$('#banType').value;
+  if(tipo==='cuenta'){
+    if(expira){estadoBaneo('El bloqueo de cuenta no admite fecha de expiración. Usa un baneo por IP o visitante.');return;}
+    if(!window.confirm('¿Bloquear la cuenta y revocar sus sesiones activas?'))return;
+    estadoBaneo('Guardando baneo…');
+    const {error}=await supabaseClient.rpc('cambiar_estado_cliente_jefe',{
+      p_id:Number(valor),p_estado:'inactivo',p_motivo:$('#banReason').value.trim()||'Bloqueo desde el panel'
+    });
+    if(error)return estadoBaneo(error.message);
+    $('#banValue').value='';
+    $('#banReason').value='';
+    $('#banExpires').value='';
+    estadoBaneo('Cuenta bloqueada y sesiones revocadas.');
+    cargarVisitantes();
+    return;
+  }
+  estadoBaneo('Guardando baneo…');
+  const {error}=await supabaseClient.rpc('bb_admin_baneo_guardar',{
+    p_tipo:$('#banType').value,
+    p_valor:valor,
+    p_motivo:$('#banReason').value.trim()||null,
+    p_activo:$('#banActive').checked,
+    p_expira_en:expira?new Date(expira).toISOString():null
+  });
+  if(error)return estadoBaneo(error.message);
+  $('#banValue').value='';
+  $('#banReason').value='';
+  $('#banExpires').value='';
+  estadoBaneo('Baneo guardado.');
+  cargarVisitantes();
+});
+
 // Estado de productos seleccionados para el pack
 let packSelected = [];
 
@@ -792,7 +949,7 @@ async function cargarPacks(){
     const {data:items}=await supabaseClient.from('pack_items').select('id_pack,id_producto,cantidad').in('id_pack',ids);
     (items||[]).forEach(it=>{if(!itemsByPack.has(it.id_pack)) itemsByPack.set(it.id_pack,[]); itemsByPack.get(it.id_pack).push(it);});
   }
-  list.innerHTML=(packs||[]).length?(packs||[]).map(p=>`<article class="admin-list-item"><div><strong>${escapar(p.nombre)}</strong><span>S/ ${Number(p.precio_especial).toFixed(2)} • Stock: ${p.stock} • Items: ${(itemsByPack.get(p.id)||[]).length} • ${p.activo?'Activo':'Inactivo'}</span></div><div class="admin-actions"><button class="icon-btn" data-edit-pack="${p.id}" title="Editar">✎</button><button class="icon-btn" data-toggle-pack="${p.id}" data-active="${p.activo}" title="${p.activo?'Desactivar':'Activar'}">${p.activo?'◉':'⊘'}</button><button class="icon-btn" data-delete-pack="${p.id}" title="Eliminar">✕</button></div></article>`).join(''):'Sin packs registrados.';
+  list.innerHTML=(packs||[]).length?(packs||[]).map(p=>`<article class="admin-list-item"><div><strong>${escapar(p.nombre)}</strong><span>S/ ${Number(p.precio_especial).toFixed(2)} • Stock: ${p.stock} • Items: ${(itemsByPack.get(p.id)||[]).length} • ${p.activo?'Activo':'Inactivo'}</span></div><div class="admin-actions"><button class="icon-btn" data-edit-pack="${p.id}" title="Editar">Editar</button><button class="icon-btn" data-toggle-pack="${p.id}" data-active="${p.activo}" title="${p.activo?'Desactivar':'Activar'}">${p.activo?'Desactivar':'Activar'}</button><button class="icon-btn" data-delete-pack="${p.id}" title="Eliminar">Eliminar</button></div></article>`).join(''):'Sin packs registrados.';
   // bind edit
   list.querySelectorAll('[data-edit-pack]').forEach(b=>b.addEventListener('click',async()=>{
     const id=Number(b.dataset.editPack);

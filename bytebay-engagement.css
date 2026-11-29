@@ -85,6 +85,31 @@
 }
 .bb-engage-visitas b{color:#00E5FF;font-weight:800}
 
+.bb-access-block-activo{overflow:hidden}
+.bb-access-block{
+  position:fixed;
+  inset:0;
+  z-index:2147483000;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(5,20,24,.96);
+}
+.bb-access-block__card{
+  width:min(460px,100%);
+  padding:28px;
+  border:1px solid rgba(255,122,156,.55);
+  border-radius:18px;
+  background:#102b31;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);
+  color:#ECF7FA;
+  font:600 14px/1.55 Inter,sans-serif;
+}
+.bb-access-block__card:focus{outline:none}
+.bb-access-block__card h2{margin:0 0 12px;color:#fff;font:800 22px/1.2 Manrope,sans-serif}
+.bb-access-block__card p{margin:0 0 10px}
+.bb-access-block__note{color:#9FC0CC;font-size:12px}
+
 @media(max-width:640px){
   .bb-engage-share{margin-left:0;width:100%}
   .bb-engage-page{align-items:flex-start;flex-direction:column}
