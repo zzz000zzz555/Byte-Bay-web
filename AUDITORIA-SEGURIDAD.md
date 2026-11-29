@@ -267,6 +267,8 @@ QA en navegador con RPC simuladas y sin datos reales ni compras:
 
 La migración de visitantes y baneos sigue pendiente de ejecutar en Supabase producción; sin ella las RPC nuevas responden `404`.
 
+Para ejecutar ambas migraciones de una sola vez se dejó `APLICAR_EN_SUPABASE.sql` en la raíz de `infra-bytebay`. El archivo empieza por el guard de IP del panel y continúa con visitantes y baneos. Solo debe pegarse en Supabase Dashboard > SQL Editor > New query y ejecutarse una vez. Los eventos anteriores a esa ejecución no se recuperan.
+
 ---
 
 ## 6. APIs y servicios recomendados
