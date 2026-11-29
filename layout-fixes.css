@@ -1,0 +1,49 @@
+/* Ajustes finales de distribución. Se carga después de los temas y del parche de contraste. */
+
+/* El logo mantiene su proporción dentro del alto disponible de la cabecera. */
+.brand-logo {
+  position: relative;
+}
+
+.brand-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+/* Los enlaces internos dejan espacio para la cabecera fija. */
+main section[id],
+main footer[id] {
+  scroll-margin-top: 150px;
+}
+
+#transparencia {
+  scroll-margin-top: 144px;
+}
+
+/* Área táctil de los puntos del carrusel sin cambiar su apariencia. */
+.hero-dot {
+  position: relative;
+}
+
+.hero-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px -3px;
+}
+
+/* El motivo de recomendación se recorta con elipsis en pantallas estrechas. */
+.product-reason {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.product-reason::before {
+  display: inline-grid;
+  vertical-align: middle;
+  margin-right: 5px;
+}
