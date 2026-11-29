@@ -86,10 +86,10 @@
       '<clipPath id="{uid}-visorClip"><rect x="23" y="35" width="51" height="31" rx="15"/></clipPath>' +
     '</defs>' +
     '<ellipse class="bb-squad__shadow" cx="49" cy="102" rx="25" ry="4" fill="#140A22" opacity=".2"/>' +
-    '<g id="layer-aura" class="bb-squad__layer" data-slot="aura"></g>' +
-    '<g id="layer-back" class="bb-squad__layer" data-slot="back"><g data-slot="back-extra"></g>' +
+    '<g data-layer="layer-aura" class="bb-squad__layer" data-slot="aura"></g>' +
+    '<g data-layer="layer-back" class="bb-squad__layer" data-slot="back"><g data-slot="back-extra"></g>' +
       '<g data-part="pack-base"><rect x="5" y="41" width="19" height="35" rx="8" fill="var(--sq-2)" stroke="#120A1C" stroke-width="3.5"/><rect x="9" y="49" width="11" height="9" rx="3" fill="var(--sq-1)" opacity=".75"/><path d="M10 68h10" stroke="#0B1620" stroke-width="3" stroke-linecap="round"/></g></g>' +
-    '<g id="layer-body" class="bb-squad__layer" data-slot="body">' +
+    '<g data-layer="layer-body" class="bb-squad__layer" data-slot="body">' +
       '<path class="bb-squad__antenna" d="M48 13V5" fill="none" stroke="#120A1C" stroke-width="3.5" stroke-linecap="round"/>' +
       '<circle class="bb-squad__antenna-dot" cx="48" cy="4" r="3.2" fill="url(#{uid}-core)" stroke="#120A1C" stroke-width="2"/>' +
       '<path class="bb-squad__body" d="M48 11 C29 11 17 25 15 44 C13 63 15 82 25 91 C32 98 43 101 51 101 C62 101 74 97 80 88 C87 77 86 59 82 43 C78 25 67 11 48 11 Z" fill="url(#{uid}-body)" stroke="#120A1C" stroke-width="4.2" stroke-linejoin="round"/>' +
@@ -99,8 +99,8 @@
       '<g class="bb-squad__skin-mark" data-slot="skin-mark"></g>' +
       '<g fill="var(--sq-2)" stroke="#120A1C" stroke-width="3.2" stroke-linejoin="round"><path d="M31 88 L27 100 Q26 104 31 104 L38 104 Q41 104 40 100 L40 89 Z"/><path d="M60 89 L60 100 Q59 104 63 104 L70 104 Q74 104 72 100 L68 88 Z"/></g>' +
     '</g>' +
-    '<g id="layer-outfit" class="bb-squad__layer" data-slot="outfit"></g>' +
-    '<g id="layer-visor" class="bb-squad__layer" data-slot="visor">' +
+    '<g data-layer="layer-outfit" class="bb-squad__layer" data-slot="outfit"></g>' +
+    '<g data-layer="layer-visor" class="bb-squad__layer" data-slot="visor">' +
       '<rect class="bb-squad__visor" x="23" y="35" width="51" height="31" rx="15" fill="url(#{uid}-visor)" stroke="#120A1C" stroke-width="3.4"/>' +
       '<g class="bb-squad__eyes" clip-path="url(#{uid}-visorClip)">' +
         '<ellipse class="bb-squad__eye" cx="42" cy="51" rx="3.1" ry="4.4" fill="#2A1240" opacity=".78"/>' +
@@ -114,14 +114,14 @@
       '</g>' +
       '<g data-slot="visor-fx"></g>' +
     '</g>' +
-    '<g id="layer-hat" class="bb-squad__layer" data-slot="hat"></g>' +
-    '<g id="layer-hands" class="bb-squad__layer" data-slot="hands">' +
+    '<g data-layer="layer-hat" class="bb-squad__layer" data-slot="hat"></g>' +
+    '<g data-layer="layer-hands" class="bb-squad__layer" data-slot="hands">' +
       '<g class="bb-squad__hand bb-squad__hand--left"><path d="M14 66c-5 0-9 4-9 9s4 9 9 9c3 0 6-1 7-4l2-4c1-2 0-5-2-6-2-1-4-4-7-4z" fill="var(--sq-1)" stroke="#061316" stroke-width="3" stroke-linejoin="round"/><circle cx="9" cy="73" r="2.4" fill="#FFFFFF" opacity=".55"/></g>' +
       '<g class="bb-squad__hand bb-squad__hand--right"><path d="M82 66c5 0 9 4 9 9s-4 9-9 9c-3 0-6-1-7-4l-2-4c-1-2 0-5 2-6 2-1 4-4 7-4z" fill="var(--sq-1)" stroke="#061316" stroke-width="3" stroke-linejoin="round"/><circle cx="87" cy="73" r="2.4" fill="#FFFFFF" opacity=".55"/></g>' +
       '<g data-slot="prop"><g class="bb-squad__ball" data-part="prop-ball"><circle cx="88" cy="76" r="6" fill="var(--sq-1)" stroke="#061316" stroke-width="2.5"/><path d="M85 73q3-2 6 0" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></g>' +
         '<g class="bb-squad__glass" data-part="prop-glass"><circle cx="74" cy="50" r="8" fill="#CFF6FF" fill-opacity=".24" stroke="var(--sq-accent)" stroke-width="2.4"/><path d="M80 56l8 8" stroke="var(--sq-accent)" stroke-width="3" stroke-linecap="round"/></g></g>' +
     '</g>' +
-    '<g id="layer-jet" class="bb-squad__layer" data-slot="jet">' +
+    '<g data-layer="layer-jet" class="bb-squad__layer" data-slot="jet">' +
       '<g class="bb-squad__jet-pack"><rect x="6" y="70" width="14" height="15" rx="5" fill="#12202A" stroke="#061316" stroke-width="3"/><rect x="76" y="70" width="14" height="15" rx="5" fill="#12202A" stroke="#061316" stroke-width="3"/><rect x="9" y="74" width="8" height="4" rx="2" fill="var(--sq-accent)" opacity=".8"/><rect x="79" y="74" width="8" height="4" rx="2" fill="var(--sq-accent)" opacity=".8"/></g>' +
       '<g class="bb-squad__flame"><path class="bb-squad__flame-core" d="M9 84 Q7 95 15 107 Q23 95 21 84 Z" fill="var(--sq-accent)" opacity=".9"/><path class="bb-squad__flame-core" d="M12 84 Q11 92 15 99 Q19 92 18 84 Z" fill="#FFFFFF" opacity=".85"/></g>' +
       '<g class="bb-squad__flame"><path class="bb-squad__flame-core" d="M75 84 Q73 95 81 107 Q89 95 87 84 Z" fill="var(--sq-accent)" opacity=".9"/><path class="bb-squad__flame-core" d="M78 84 Q77 92 81 99 Q85 92 84 84 Z" fill="#FFFFFF" opacity=".85"/></g>' +
@@ -707,7 +707,7 @@
       if (!svg) return null;
       var make = function (id, slot) {
         var group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        group.setAttribute('id', id);
+        group.setAttribute('data-layer', id);
         group.setAttribute('data-slot', slot);
         return group;
       };

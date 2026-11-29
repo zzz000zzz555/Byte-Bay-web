@@ -26,24 +26,59 @@ main footer[id] {
 }
 
 /* Área táctil de los puntos del carrusel sin cambiar su apariencia. */
-.hero-dot {
-  position: relative;
+.hero-dots {
+  gap: 4px;
 }
 
-.hero-dot::after {
+.hero-dot,
+.hero-dot.active {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.hero-dot::before {
   content: "";
   position: absolute;
-  inset: -9px -3px;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 20px;
+  background: var(--border-strong, #315d50);
+  transform: translate(-50%, -50%);
+  transition: width .2s ease, background .2s ease;
+}
+
+.hero-dot.active::before {
+  width: 28px;
+  background: var(--accent, #d9f45b);
+}
+
+.hero-dot:focus-visible {
+  outline: 3px solid var(--accent, #1d4ed8);
+  outline-offset: 2px;
 }
 
 /* El motivo de recomendación se recorta con elipsis en pantallas estrechas. */
 .product-reason {
-  display: inline-block;
+  display: inline-flex;
+  align-items: flex-start;
   vertical-align: middle;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .product-reason::before {
-  display: inline-grid;
-  vertical-align: middle;
+  display: grid;
+  flex: 0 0 13px;
+  place-items: center;
+  margin-top: 1px;
   margin-right: 5px;
 }

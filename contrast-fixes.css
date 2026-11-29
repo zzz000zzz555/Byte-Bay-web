@@ -251,3 +251,106 @@ html.dark-mode .legal-actions a.secondary {
 .bb-engage-visitas b {
   color: var(--bb-contrast-accent);
 }
+
+/* Texto secundario, beneficios y avisos en el tema de mercado oscuro. */
+html.dark-mode .market-world .pum {
+  color: #cbd5e1;
+}
+
+html.dark-mode .market-world #beneficios article h4 {
+  color: #f9fafb;
+}
+
+html.dark-mode .market-world #beneficios article p {
+  color: #cbd5e1;
+}
+
+html.dark-mode .notify-options label {
+  color: #475569;
+}
+
+/* Los temas estacionales oscuros se aplican en body antes de que el motor
+   marque html.dark-mode. Estas reglas evitan un parpadeo de bajo contraste. */
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) .pum {
+  color: #cbd5e1;
+}
+
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) #beneficios h4 {
+  color: #f9fafb;
+}
+
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) #beneficios p {
+  color: #cbd5e1;
+}
+
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) .transparency-nav a,
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) .transparency-document a {
+  color: #cbd5e1;
+}
+
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) #notifyStatus {
+  color: #334155;
+}
+
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) #googleSignIn {
+  color: #111827;
+}
+
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) .account-switch,
+:is(
+  body.theme-black_friday,
+  body.theme-halloween,
+  body.theme-ano_nuevo,
+  body.theme-cyber_days,
+  body.theme-dia_de_muertos
+) .account-status {
+  color: #e5eee4;
+}

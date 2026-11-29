@@ -501,7 +501,7 @@ async function sendNotificationEmail({email,wants}){
   return {configured:true};
 }
 
-const money=n=>`S/ ${n.toLocaleString('es-PE',{minimumFractionDigits:2})}`;
+const money=n=>`S/ ${Number(n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
 function animarAgregarCarrito(producto){
   const tarjeta=document.querySelector(`.product-card[data-id="${producto.id}"]`);
   const img=tarjeta?.querySelector('.product-image img');
@@ -655,7 +655,7 @@ function addToCart(id,cantidad=1){
 }
 
 function subtotal(){return cart.reduce((a,x)=>a+x.price*x.qty,0);}
-function totalDiscount(){return subtotal()*discountRate;}
+function totalDiscount(){return Math.round(Math.round(subtotal()*100)*discountRate)/100;}
 function totalShipping(){return shippingValue;}
 function totalPayable(){return Math.max(subtotal()-totalDiscount()+totalShipping(),0);}
 function updateCheckout(){
@@ -674,6 +674,7 @@ function updateCart(){
   }
   const count=cart.reduce((a,x)=>a+x.qty,0);
   document.querySelector('#cartCount').textContent=count;
+  document.querySelector('#cartOpen')?.setAttribute('aria-label',`Abrir carrito, ${count} ${count===1?'producto':'productos'}`);
   document.querySelector('#cartTitleCount').textContent=`(${count})`;
   document.querySelector('#cartSubtotal').textContent=money(subtotal());
   document.querySelector('#cartItems').innerHTML=cart.length?cart.map(x=>`<div class="cart-item"><img src="${escapeHtml(imagenSegura(x.img))}" alt="Imagen de ${escapeHtml(x.name)}" loading="lazy" decoding="async" ${atributoRespaldo(IMAGEN_PRODUCTO_RESPALDO)}><div><h4>${escapeHtml(x.name)}</h4><strong>${money(Number(x.price)||0)}</strong><div class="qty"><button onclick="changeQty(${Number(x.id)},-1)">−</button><span>${Number(x.qty)||0}</span><button onclick="changeQty(${Number(x.id)},1)">+</button></div></div><button onclick="removeItem(${Number(x.id)})" aria-label="Eliminar">×</button></div>`).join(''):`<div class="empty-cart"><span>▱</span><h3>Tu carrito está vacío</h3><p>Agrega productos y aparecerán aquí.</p></div>`;
