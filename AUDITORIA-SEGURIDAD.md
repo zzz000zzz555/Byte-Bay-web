@@ -2,6 +2,7 @@
 
 **Proyecto Supabase:** `inwugycvtaaceugvtfpv`
 **Fecha:** 6 de noviembre de 2026
+**Actualizado:** 2 de diciembre de 2026
 **Alcance:** tienda pública (`index.html`), panel interno (`admin.html`), base de datos PostgreSQL/Supabase, Edge Functions y cabeceras HTTP.
 
 ---
@@ -269,13 +270,13 @@ La migración de visitantes y baneos ya fue ejecutada en Supabase producción: �
 
 Para ejecutar las migraciones de una sola vez se dejó `APLICAR_EN_SUPABASE.sql` en la raíz de `infra-bytebay`. El archivo empieza por el guard de IP del panel, continúa con visitantes y baneos y termina con soporte. Solo debe pegarse en Supabase Dashboard > SQL Editor > New query y ejecutarse una vez por migración nueva. Los eventos anteriores a la aplicación del historial no se recuperan.
 
-### 5.4 Verificación del módulo de soporte (29 de noviembre)
+### 5.4 Verificación del módulo de soporte (29 de noviembre, aplicado el 2 de diciembre)
 
 Banco local ejecutado con PGlite sobre `20261130000000_bytebay_visitantes_baneos.sql` y `20261201000000_bytebay_soporte.sql`.
 
 | Prueba | Resultado |
 |---|---|
-| Checks totales | 76/76, 0 fallos |
+| Checks totales | 77/77, 0 fallos |
 | Envío público | `bb_soporte_enviar` guarda mensajes sin exigir cuenta |
 | Datos sensibles | IP completa nunca se almacena; se guardan `ip_hash`, `ip_red` e `ip_etiqueta` |
 | Asociación | `visitor_id` y `customer_id` se conservan cuando están disponibles |
@@ -287,7 +288,16 @@ Banco local ejecutado con PGlite sobre `20261130000000_bytebay_visitantes_baneos
 | Baneo desde soporte | El panel reutiliza `bb_admin_baneo_guardar` y `cambiar_estado_cliente_jefe` |
 | Permisos | `anon` puede enviar, pero no leer; empleado no consulta ni modifica; solo `jefe` usa el panel |
 
-La migración de soporte queda pendiente de ejecutar en Supabase producción; hasta entonces las RPC `bb_soporte_*` responden `404`.
+La migración de soporte fue aplicada en Supabase producción el 2 de diciembre de 2026 dentro de una transacción. Verificación directa en producción:
+
+| Prueba | Resultado |
+|---|---|
+| RPC `bb_soporte_enviar` | Responde `400` con validación de formulario, no `404`; la función ya existe |
+| Tabla `bb_soporte_mensajes` | Creada con RLS activo; `anon` y `authenticated` no tienen `SELECT` directo |
+| RPC administrativas | `anon` recibe `401 permission denied`; `authenticated` conserva acceso y el guard exige `jefe` |
+| Funciones de soporte | Las cinco RPC y los dos helpers privados existen como `SECURITY DEFINER` |
+| Envío de prueba | Inserta un mensaje falso con `visitor_id`, hash de IP de 32 caracteres y prefijo de red; nunca guarda la IP completa |
+| Limpieza | El mensaje de prueba fue eliminado y la tabla quedó con 0 filas |
 
 ---
 
