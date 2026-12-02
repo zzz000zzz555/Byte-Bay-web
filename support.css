@@ -1,0 +1,187 @@
+/* Centro de soporte: formulario publico y panel administrativo. */
+
+.support-modal {
+  position: fixed;
+  z-index: 125;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 18px;
+  background: #071b20b8;
+}
+.support-modal.open { display: grid; }
+body.support-modal-open { overflow: hidden; }
+.support-card {
+  position: relative;
+  width: min(720px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  border-radius: 18px;
+  background: #fff;
+  padding: 30px;
+  color: var(--ink);
+  box-shadow: 0 24px 60px #00171f55;
+}
+.support-card .account-close {
+  position: absolute;
+  right: 18px;
+  top: 12px;
+  border: 0;
+  background: none;
+  font-size: 30px;
+  cursor: pointer;
+  color: inherit;
+}
+.support-card h2 { margin: 4px 36px 8px 0; font: 800 26px Manrope, sans-serif; }
+.support-card > p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.support-card form { display: grid; gap: 14px; }
+.support-card label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; }
+.support-card input,
+.support-card select,
+.support-card textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.support-card input,
+.support-card select { height: 42px; }
+.support-card textarea { resize: vertical; min-height: 130px; }
+.support-card input:focus,
+.support-card select:focus,
+.support-card textarea:focus {
+  outline: 0;
+  border-color: #789524;
+  box-shadow: 0 0 0 3px rgba(217, 244, 91, .18);
+}
+.support-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.support-status { min-height: 18px; margin: 0; font-size: 12px; color: #286b3a; }
+.support-status[data-error="true"] { color: #b42318; }
+.support-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.support-alt a { font-weight: 800; color: #5b7421; }
+.settings-support {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+  min-height: 48px;
+  margin: 10px 24px 0;
+  padding: 10px 14px;
+  border: 1px solid #dbe4e1;
+  border-radius: 12px;
+  background: #f4f8e6;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.settings-support svg { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.settings-support span:last-child { margin-left: auto; }
+.settings-support:hover { border-color: #a8bc59; background: #eaf3cd; }
+.dark-mode .support-card { background: #1c2a2f; color: #e7f0ed; border-color: #304247; }
+.dark-mode .support-card input,
+.dark-mode .support-card select,
+.dark-mode .support-card textarea { background: #152126; color: #e7f0ed; border-color: #3a4c50; }
+.dark-mode .support-card > p,
+.dark-mode .support-alt { color: #b6c5c2; }
+.dark-mode .settings-support { background: #223238; border-color: #3a4c50; color: #e7f0ed; }
+.dark-mode .settings-support:hover { background: #2b3f46; }
+
+/* Panel administrativo de soporte */
+.support-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 10px;
+}
+.support-filters label { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 700; }
+.support-filters input,
+.support-filters select {
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+}
+.support-item { align-items: flex-start; }
+.support-item-body { min-width: 0; flex: 1 1 auto; }
+.support-item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.support-item-message {
+  margin: 6px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.support-item-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #64748b; font-size: 11px; }
+.support-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.support-badge--nuevo { background: #dbeafe; color: #1e40af; }
+.support-badge--en_proceso { background: #fef3c7; color: #92400e; }
+.support-badge--resuelto { background: #dcfce7; color: #166534; }
+.support-badge--cerrado { background: #e2e8f0; color: #475569; }
+.support-badge--spam { background: #fee2e2; color: #991b1b; }
+.support-badge--baneado { background: #7f1d1d; color: #fff; }
+.support-actions { display: flex; flex-direction: column; flex-wrap: wrap; gap: 6px; align-items: stretch; min-width: 150px; }
+.support-actions select { min-height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; }
+.support-actions .btn { min-height: 34px; padding: 6px 10px; font-size: 11px; }
+.support-detail { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f1f5f9; font-size: 11px; line-height: 1.6; }
+.support-detail dl { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 4px 10px; margin: 0; }
+.support-detail dt { font-weight: 800; }
+.support-detail dd { margin: 0; overflow-wrap: anywhere; }
+.dark-mode .support-filters input,
+.dark-mode .support-filters select,
+.dark-mode .support-actions select { background: #152126; border-color: #3a4c50; color: #e7f0ed; }
+.dark-mode .support-item-meta { color: #b6c5c2; }
+.dark-mode .support-detail { background: #152126; color: #dbe6e3; }
+.dark-mode .support-badge--nuevo { background: #263c5c; color: #c0d7ff; }
+.dark-mode .support-badge--en_proceso { background: #53400f; color: #fde68a; }
+.dark-mode .support-badge--resuelto { background: #234c36; color: #d4f7df; }
+.dark-mode .support-badge--cerrado { background: #304247; color: #cbd5e1; }
+.dark-mode .support-badge--spam { background: #56262a; color: #fecaca; }
+
+@media (max-width: 600px) {
+  .settings-support {
+    margin-inline: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  .support-modal { padding: 0; place-items: end center; }
+  .support-card {
+    width: 100%;
+    max-height: 94vh;
+    padding: 24px 18px 20px;
+    border-radius: 18px 18px 0 0;
+  }
+  .support-form-grid { grid-template-columns: 1fr; }
+  .support-alt { align-items: flex-start; flex-direction: column; }
+  .support-filters { grid-template-columns: 1fr; }
+  .support-actions { min-width: 0; width: 100%; }
+}
