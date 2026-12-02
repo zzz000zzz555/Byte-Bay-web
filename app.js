@@ -1151,8 +1151,8 @@ document.querySelector('#openCheckout').onclick=openCheckout;
 document.querySelector('#checkoutClose').onclick=closeCheckout;
 paymentNext.onclick=()=>setPaymentStep(2);
 
-/* Culqi temporalmente desactivado: no hay tokens de producción aprobados.
-   Se fuerza Mercado Pago aunque exista un radio oculto o un valor guardado. */
+/* Culqi desactivado de forma permanente: no se aprobaron los tokens de producción.
+   No reactivar ni mostrar la opción al cliente. Se fuerza Mercado Pago aunque exista un radio oculto o un valor guardado. */
 const CULQI_HABILITADO=false;
 
 function proveedorPagoSeleccionado(){
@@ -1486,7 +1486,7 @@ document.querySelector('#payNow').onclick=async()=>{
   }
   const proveedor=proveedorPagoSeleccionado();
   if(proveedor==='culqi'){
-    showToast('Culqi está temporalmente desactivado. Paga con Mercado Pago.');
+    showToast('Culqi no está disponible. Paga con Mercado Pago.');
     return;
   }
   bbPaymentSessionChecking=true;
@@ -1579,10 +1579,10 @@ document.querySelector('#payNow').onclick=async()=>{
     return;
   }
 
-  /* Bloque de Culqi temporalmente desactivado. Restaurar cuando se aprueben los tokens. */
+  /* Bloque de Culqi desactivado de forma permanente. No reactivar. */
   if(!CULQI_HABILITADO){
     setPaymentStep(2);
-    showToast('Culqi está temporalmente desactivado. Paga con Mercado Pago.');
+    showToast('Culqi no está disponible. Paga con Mercado Pago.');
     return;
   }
 
