@@ -84,6 +84,8 @@ body.settings-locked { overflow: hidden; }
   flex-direction: column;
   width: min(430px, 100vw);
   max-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--set-surface);
   color: var(--set-ink);
   box-shadow: var(--set-shadow);
@@ -93,9 +95,15 @@ body.settings-locked { overflow: hidden; }
 .settings-drawer.is-open {
   transform: none;
 }
+.settings-drawer > * {
+  flex: 0 0 auto;
+}
 
 /* ---------- Cabecera ---------- */
 .settings-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -144,8 +152,9 @@ body.settings-locked { overflow: hidden; }
   padding: 14px 24px;
   overflow-x: auto;
   border-bottom: 1px solid var(--set-line);
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
+.settings-quicknav::-webkit-scrollbar { display: none; }
 .settings-quicknav a {
   flex: 0 0 auto;
   padding: 8px 12px;
@@ -181,12 +190,9 @@ body.settings-locked { overflow: hidden; }
 .settings-assistant-spark svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 .settings-assistant-arrow { margin-left: auto; color: var(--set-muted); }
 
-/* ---------- Cuerpo con scroll ---------- */
+/* ---------- Cuerpo ---------- */
 .settings-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
   padding: 6px 24px 24px;
 }
 
@@ -566,12 +572,10 @@ body.settings-locked { overflow: hidden; }
   .settings-toggle:hover { background: #f2f7df; border-color: #dbe4e1; transform: none; }
   .dark-mode .settings-toggle { background: transparent; border-color: transparent; }
   .dark-mode .settings-toggle:hover { background: #223238; border-color: #3a4c50; }
-  .settings-drawer { width: 100%; overflow-y: auto; overscroll-behavior: contain; }
-  .settings-drawer > * { flex: 0 0 auto; }
-  .settings-head { position: sticky; top: 0; z-index: 3; padding: 20px 18px 16px; }
-  .settings-body { flex: 0 0 auto; overflow: visible; padding: 4px 18px 18px; }
-  .settings-quicknav { padding: 12px 18px; scrollbar-width: none; }
-  .settings-quicknav::-webkit-scrollbar { display: none; }
+  .settings-drawer { width: 100%; }
+  .settings-head { padding: 20px 18px 16px; }
+  .settings-body { padding: 4px 18px 18px; }
+  .settings-quicknav { padding: 12px 18px; }
   .settings-account { margin: 12px 18px 0; }
   .settings-assistant-shortcut { width: calc(100% - 36px); margin-inline: 18px; }
   .settings-foot { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
