@@ -242,7 +242,7 @@ body.settings-locked { overflow: hidden; }
 .settings-account {
   display: grid;
   gap: 12px;
-  margin-top: 16px;
+  margin: 16px 24px 0;
   padding: 14px;
   border: 1px solid var(--set-line);
   border-radius: 13px;
@@ -566,17 +566,19 @@ body.settings-locked { overflow: hidden; }
   .settings-toggle:hover { background: #f2f7df; border-color: #dbe4e1; transform: none; }
   .dark-mode .settings-toggle { background: transparent; border-color: transparent; }
   .dark-mode .settings-toggle:hover { background: #223238; border-color: #3a4c50; }
-  .settings-drawer { width: 100%; }
-  .settings-head { padding: 20px 18px 16px; }
-  .settings-body { padding: 4px 18px 18px; }
-  .settings-quicknav { padding: 12px 18px; }
+  .settings-drawer { width: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .settings-drawer > * { flex: 0 0 auto; }
+  .settings-head { position: sticky; top: 0; z-index: 3; padding: 20px 18px 16px; }
+  .settings-body { flex: 0 0 auto; overflow: visible; padding: 4px 18px 18px; }
+  .settings-quicknav { padding: 12px 18px; scrollbar-width: none; }
+  .settings-quicknav::-webkit-scrollbar { display: none; }
+  .settings-account { margin: 12px 18px 0; }
   .settings-assistant-shortcut { width: calc(100% - 36px); margin-inline: 18px; }
   .settings-foot { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 480px) {
   .settings-grid-2 { grid-template-columns: 1fr; }
-  .settings-quicknav { flex-wrap: wrap; overflow: visible; }
   .settings-head h2 { font-size: 23px; }
   .settings-theme { gap: 7px; }
   .theme-card { padding: 11px 6px; }

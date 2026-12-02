@@ -77,9 +77,9 @@ body.support-modal-open { overflow: hidden; }
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
+  width: auto;
   min-height: 48px;
-  margin-top: 10px;
+  margin: 10px 24px 0;
   padding: 10px 14px;
   border: 1px solid #dbe4e1;
   border-radius: 12px;
@@ -165,6 +165,12 @@ body.support-modal-open { overflow: hidden; }
 .dark-mode .support-badge--resuelto { background: #234c36; color: #d4f7df; }
 .dark-mode .support-badge--cerrado { background: #304247; color: #cbd5e1; }
 .dark-mode .support-badge--spam { background: #56262a; color: #fecaca; }
+
+@media (max-width: 600px) {
+  .settings-support {
+    margin-inline: 18px;
+  }
+}
 
 @media (max-width: 700px) {
   .support-modal { padding: 0; place-items: end center; }
