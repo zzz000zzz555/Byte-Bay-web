@@ -1934,6 +1934,13 @@ function configurarAsistenteIA(){
     chat.scrollTop=chat.scrollHeight;
   };
   const agregarMensaje=(texto,tipo)=>{const mensaje=document.createElement('article');mensaje.className=`ai-message ${tipo}`;mensaje.textContent=texto;chat.appendChild(mensaje);chat.scrollTop=chat.scrollHeight;return mensaje;};
+  const mensajeConContexto=texto=>{
+    const base=String(texto||'').trim();
+    if(contextoAsistente==='producto'&&lastViewedProduct?.name){
+      return `Sobre el producto "${lastViewedProduct.name}": ${base}`.slice(0,500);
+    }
+    return base.slice(0,500);
+  };
   const agregarProductosRecomendados=productosRecomendados=>{
     const productosValidos=(productosRecomendados||[]).map(item=>products.find(producto=>Number(producto.id)===Number(item.id))).filter(Boolean);
     if(!productosValidos.length) return;
@@ -1955,6 +1962,7 @@ function configurarAsistenteIA(){
   };
   const preguntar=async texto=>{
     if(!texto?.trim()) return;
+    const consulta=mensajeConContexto(texto);
     chat.querySelector('.ai-human-fallback')?.remove();
     abrir();agregarMensaje(texto.trim(),'user');entrada.value='';
     const esperando=agregarMensaje('Buscando opciones en Byte Bay…','assistant');
@@ -1962,14 +1970,14 @@ function configurarAsistenteIA(){
     try{
       if(!supabaseClient) throw new Error('No se pudo conectar con el asistente.');
       let data;
-      try{data=await consultarAsistente(texto.trim());}
+      try{data=await consultarAsistente(consulta);}
       catch(error){
         // Solo se reintenta cuando el backend indica que Gemini está saturado;
         // el límite por usuario (429) se muestra sin consumir otra consulta.
         if(!error.reintentar) throw error;
         esperando.textContent='La IA está ocupada, reintentando…';
         await new Promise(resolver=>setTimeout(resolver,1500));
-        data=await consultarAsistente(texto.trim());
+        data=await consultarAsistente(consulta);
       }
       esperando.textContent=data.respuesta;
       document.dispatchEvent(new CustomEvent('bytebay:ai-response',{detail:{respuesta:data.respuesta}}));
