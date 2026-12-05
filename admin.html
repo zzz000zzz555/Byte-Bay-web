@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=15">
-  <link rel="stylesheet" href="admin.css?v=5">
+  <link rel="stylesheet" href="admin.css?v=6">
   <link rel="stylesheet" href="admin-enhancements.css?v=4">
   <link rel="stylesheet" href="support.css?v=1">
   <link rel="stylesheet" href="admin-pro.css?v=4">
@@ -363,6 +363,17 @@
         </div>
         <details class="admin-user-filter"><summary>Seleccionar responsables</summary><div id="auditUserOptions"></div></details>
         <div id="adminAuditList" class="admin-list admin-card" aria-live="polite"></div>
+        <h3 class="admin-subtitle">Respaldos realizados</h3>
+        <p class="admin-help">Historial de respaldos de la base. Para crear uno nuevo, en la PC del propietario: doble clic en <b>RESPALDAR.bat</b> dentro de <b>D:\ByteBay-Respaldos</b> (ver LEEME.txt). Cada corrida se anota aquí sola.</p>
+        <div class="admin-metrics">
+          <div><strong id="backupTotalCount">0</strong><span>Respaldos registrados</span></div>
+          <div><strong id="backupLastDate">—</strong><span>Último respaldo</span></div>
+          <div><strong id="backupLastRows">0</strong><span>Filas del último</span></div>
+          <div><strong id="backupMonthCount">0</strong><span>Este mes</span></div>
+        </div>
+        <p class="admin-help" id="backupCount">0 respaldos</p>
+        <div id="backupList" class="admin-list admin-card" aria-live="polite"></div>
+        <p class="admin-status" id="backupStatus" aria-live="polite"></p>
       </section>
 
       <section class="hidden" data-admin-section="marca">
@@ -711,9 +722,10 @@
     </form>
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
-  <script src="admin.js?v=28"></script>
+  <script src="admin.js?v=29"></script>
   <script src="admin-support.js?v=1"></script>
   <script src="admin-satisfaction.js?v=1"></script>
+  <script src="admin-backup-audit.js?v=1"></script>
   <script src="admin-enhancements.js?v=5"></script>
   <script src="admin-pro.js?v=3"></script>
   <script src="admin-dashboard.js?v=2"></script>

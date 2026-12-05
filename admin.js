@@ -75,7 +75,7 @@ function mostrarSeccion(seccion){
   if(seccion==='visitantes'&&rolPersonal==='jefe') cargarVisitantes();
   if(seccion==='soporte'&&rolPersonal==='jefe') window.bbCargarSoporte?.();
   if(seccion==='satisfaccion'&&rolPersonal==='jefe') window.bbCargarSatisfaccion?.();
-  if(seccion==='auditoria') window.bbCargarAuditoria?.();
+  if(seccion==='auditoria'){window.bbCargarAuditoria?.();window.bbCargarRespaldos?.();}
 }
 
 $('#adminLoginForm').onsubmit=async event=>{

@@ -24,3 +24,10 @@
 .dark-mode .satisfaction-bar-track{background:#243338}
 .dark-mode .satisfaction-item .satisfaction-comment{color:#d3ded9}
 .dark-mode .satisfaction-score{color:#c4e06a}
+
+/* ---------- Respaldos en Auditoria (panel del jefe) ---------- */
+.backup-item{grid-template-columns:1fr auto}
+.backup-item .backup-detail{margin-top:6px;color:#5d7268;font-size:11px;word-break:break-all}
+.backup-result{font:800 12px Manrope,system-ui,sans-serif;color:#5d7820;white-space:nowrap}
+.dark-mode .backup-item .backup-detail{color:#b7c6c2}
+.dark-mode .backup-result{color:#c4e06a}
