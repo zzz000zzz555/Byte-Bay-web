@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=15">
-  <link rel="stylesheet" href="admin.css?v=4">
+  <link rel="stylesheet" href="admin.css?v=5">
   <link rel="stylesheet" href="admin-enhancements.css?v=4">
   <link rel="stylesheet" href="support.css?v=1">
   <link rel="stylesheet" href="admin-pro.css?v=4">
@@ -77,6 +77,7 @@
         <button data-admin-tab="movimientos">Movimientos</button>
         <button data-admin-tab="reclamos">Reclamaciones</button>
         <button data-admin-tab="soporte" id="adminSupportTab">Soporte</button>
+        <button data-admin-tab="satisfaccion" id="adminSatisfactionTab">Satisfacción</button>
         <button data-admin-tab="auditoria" id="adminAuditTab">Auditoría</button>
         <button data-admin-tab="marca" id="adminBrandTab">Marca</button>
         <button data-admin-tab="personal" id="adminPeopleTab">Personal</button>
@@ -327,6 +328,29 @@
         <p class="admin-help" id="supportFilterCount">0 mensajes</p>
         <div id="supportList" class="admin-list admin-card" aria-live="polite"></div>
         <p class="admin-status" id="supportStatus" aria-live="polite"></p>
+      </section>
+
+      <section class="hidden" data-admin-section="satisfaccion">
+        <div class="admin-section-head">
+          <div><h2>Satisfacción</h2><p>Encuestas de los clientes después de una compra aprobada y preguntas de Byte que no obtuvieron respuesta.</p></div>
+          <div class="admin-head-actions">
+            <button class="btn primary" id="satisfactionRefresh" type="button">Actualizar</button>
+          </div>
+        </div>
+        <h3 class="admin-subtitle">Encuestas de compra</h3>
+        <div class="admin-metrics">
+          <div><strong id="satisfactionAverage">0</strong><span>Promedio (1-5)</span></div>
+          <div><strong id="satisfactionTotal">0</strong><span>Respuestas</span></div>
+          <div><strong id="satisfactionToday">0</strong><span>Hoy</span></div>
+          <div><strong id="satisfactionComments">0</strong><span>Con comentario</span></div>
+        </div>
+        <div id="satisfactionDistribution" class="satisfaction-distribution" aria-live="polite"></div>
+        <p class="admin-help" id="satisfactionFilterCount">0 encuestas</p>
+        <div id="satisfactionList" class="admin-list admin-card" aria-live="polite"></div>
+        <h3 class="admin-subtitle">Preguntas sin respuesta del asistente</h3>
+        <p class="admin-help" id="assistantQuestionCount">0 preguntas</p>
+        <div id="assistantQuestionList" class="admin-list admin-card" aria-live="polite"></div>
+        <p class="admin-status" id="satisfactionStatus" aria-live="polite"></p>
       </section>
 
       <section class="hidden" data-admin-section="auditoria">
@@ -687,8 +711,9 @@
     </form>
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
-  <script src="admin.js?v=27"></script>
+  <script src="admin.js?v=28"></script>
   <script src="admin-support.js?v=1"></script>
+  <script src="admin-satisfaction.js?v=1"></script>
   <script src="admin-enhancements.js?v=5"></script>
   <script src="admin-pro.js?v=3"></script>
   <script src="admin-dashboard.js?v=2"></script>

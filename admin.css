@@ -7,3 +7,20 @@
 .admin-status-select{padding:6px 10px;border:1px solid var(--border-subtle,#e2e8f0);border-radius:8px;font-size:13px;font-weight:600;background:#fff;cursor:pointer;min-width:120px}
 .admin-status-select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
 .admin-status-select option{font-weight:500}
+
+/* ---------- Satisfacción (panel del jefe) ---------- */
+.admin-subtitle{margin:24px 0 8px;font:800 17px Manrope,system-ui,sans-serif;color:#173c38}
+.satisfaction-distribution{display:grid;gap:7px;margin:12px 0 6px;max-width:620px}
+.satisfaction-bar{display:grid;grid-template-columns:86px 1fr 46px;align-items:center;gap:10px;font-size:12px;color:#3d514b}
+.satisfaction-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.satisfaction-bar-track{display:block;height:8px;border-radius:999px;background:#e6ede4;overflow:hidden}
+.satisfaction-bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#a4c94a,#5d7820)}
+.satisfaction-item{grid-template-columns:1fr auto}
+.satisfaction-item .satisfaction-comment{margin-top:6px;color:#3d514b;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.satisfaction-score{font:800 13px Manrope,system-ui,sans-serif;color:#5d7820;white-space:nowrap}
+.satisfaction-item button{white-space:nowrap}
+.dark-mode .admin-subtitle{color:#e7f0ed}
+.dark-mode .satisfaction-bar{color:#b7c6c2}
+.dark-mode .satisfaction-bar-track{background:#243338}
+.dark-mode .satisfaction-item .satisfaction-comment{color:#d3ded9}
+.dark-mode .satisfaction-score{color:#c4e06a}

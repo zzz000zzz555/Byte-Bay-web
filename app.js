@@ -1890,8 +1890,49 @@ function configurarAsistenteIA(){
   boton.onclick=abrir;document.querySelector('#aiAssistantClose').onclick=()=>panel.classList.add('hidden');
   document.querySelector('#settingsAssistantOpen')?.addEventListener('click',()=>{
     document.querySelector('#settingsClose')?.click();
-    window.setTimeout(abrir,350);
+    window.setTimeout(abrirConSugerencias,350);
   });
+  const sugerencias=document.querySelector('#aiSuggestions');
+  let contextoAsistente='general';
+  const SUGERENCIAS_IA={
+    general:['¿Qué ofertas hay hoy?','¿Cómo compro?','¿El envío es gratis?','¿Qué métodos de pago aceptan?'],
+    producto:['¿Tiene garantía?','¿Cuánto demora el envío?','¿Es nuevo y original?','¿Tienen algo similar más barato?'],
+    carrito:['¿Cómo termino mi compra?','¿Qué métodos de pago aceptan?','¿El envío es gratis?','¿Puedo cambiar la dirección de entrega?'],
+    pedidos:['¿Dónde está mi pedido?','¿Cómo sigo mi envío?','¿Puedo cambiar mi pedido?','¿Cómo pido una boleta?']
+  };
+  const detectarContextoAsistente=()=>{
+    if(document.querySelector('#productModal')?.classList.contains('open')) return 'producto';
+    if(document.querySelector('#ordersModal')?.classList.contains('open')) return 'pedidos';
+    if(document.querySelector('#cartDrawer')?.classList.contains('open')) return 'carrito';
+    return 'general';
+  };
+  const pintarSugerenciasAsistente=()=>{
+    if(!sugerencias) return;
+    contextoAsistente=detectarContextoAsistente();
+    const lista=SUGERENCIAS_IA[contextoAsistente]||SUGERENCIAS_IA.general;
+    sugerencias.innerHTML=lista.map(texto=>`<button type="button" data-ai-question="${escapeHtml(texto)}">${escapeHtml(texto)}</button>`).join('');
+    sugerencias.querySelectorAll('[data-ai-question]').forEach(botonSugerencia=>botonSugerencia.onclick=()=>preguntar(botonSugerencia.dataset.aiQuestion));
+  };
+  const abrirConSugerencias=()=>{pintarSugerenciasAsistente();abrir();};
+  boton.onclick=abrirConSugerencias;
+  const registrarPreguntaSinRespuesta=texto=>{
+    try{
+      const sb=window.BBStore?.client||window.supabaseClient;
+      if(!sb?.rpc) return;
+      Promise.resolve(sb.rpc('bb_asistente_registrar',{p_pregunta:texto,p_contexto:contextoAsistente})).catch(()=>{});
+    }catch(error){}
+  };
+  const agregarRespaldoHumano=()=>{
+    if(chat.querySelector('.ai-human-fallback')) return;
+    const enlace=document.createElement('a');
+    enlace.className='ai-human-fallback';
+    enlace.href='https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20necesito%20ayuda%20con%20mi%20compra.';
+    enlace.target='_blank';
+    enlace.rel='noopener noreferrer';
+    enlace.textContent='Continuar por WhatsApp';
+    chat.appendChild(enlace);
+    chat.scrollTop=chat.scrollHeight;
+  };
   const agregarMensaje=(texto,tipo)=>{const mensaje=document.createElement('article');mensaje.className=`ai-message ${tipo}`;mensaje.textContent=texto;chat.appendChild(mensaje);chat.scrollTop=chat.scrollHeight;return mensaje;};
   const agregarProductosRecomendados=productosRecomendados=>{
     const productosValidos=(productosRecomendados||[]).map(item=>products.find(producto=>Number(producto.id)===Number(item.id))).filter(Boolean);
@@ -1914,6 +1955,7 @@ function configurarAsistenteIA(){
   };
   const preguntar=async texto=>{
     if(!texto?.trim()) return;
+    chat.querySelector('.ai-human-fallback')?.remove();
     abrir();agregarMensaje(texto.trim(),'user');entrada.value='';
     const esperando=agregarMensaje('Buscando opciones en Byte Bay…','assistant');
     document.dispatchEvent(new CustomEvent('bytebay:ai-thinking'));
@@ -1932,11 +1974,12 @@ function configurarAsistenteIA(){
       esperando.textContent=data.respuesta;
       document.dispatchEvent(new CustomEvent('bytebay:ai-response',{detail:{respuesta:data.respuesta}}));
       agregarProductosRecomendados(data.productos);
-    }catch(error){console.warn('Asistente Byte-Bay:',error?.estado||'ERROR');esperando.textContent=error?.message||'No puedo responder ahora. Intenta nuevamente en unos minutos.';}
+      if(!String(data.respuesta||'').trim()){registrarPreguntaSinRespuesta(texto.trim());agregarRespaldoHumano();}
+    }catch(error){console.warn('Asistente Byte-Bay:',error?.estado||'ERROR');esperando.textContent=error?.message||'No puedo responder ahora. Intenta nuevamente en unos minutos.';registrarPreguntaSinRespuesta(texto.trim());agregarRespaldoHumano();}
     document.dispatchEvent(new CustomEvent('bytebay:ai-done'));
   };
   formulario.onsubmit=evento=>{evento.preventDefault();preguntar(entrada.value);};
-  document.querySelectorAll('[data-ai-question]').forEach(botonSugerencia=>botonSugerencia.onclick=()=>preguntar(botonSugerencia.dataset.aiQuestion));
+  pintarSugerenciasAsistente();
   document.querySelectorAll('[data-ai-prompt]').forEach(botonPrompt=>botonPrompt.onclick=()=>preguntar(botonPrompt.dataset.aiPrompt));
 }
 

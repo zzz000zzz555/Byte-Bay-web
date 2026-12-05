@@ -19,16 +19,103 @@ let filtroPedidos='all';
     if(estado==='enviado') return 'camino';
     return 'proceso';
   }
+  const TEXTO_CALIFICACION={1:'Muy malo',2:'Regular',3:'Aceptable',4:'Muy bueno',5:'Excelente'};
+  function estrellasTexto(valor){
+    const n=Math.max(0,Math.min(5,Number(valor)||0));
+    return '★'.repeat(n)+'☆'.repeat(5-n);
+  }
+  function bloqueEncuesta(p){
+    const id=escHtml(p.id);
+    if(p.encuesta){
+      const valor=Number(p.encuesta.calificacion)||0;
+      return `<section class="order-survey is-done" aria-label="Encuesta respondida">
+        <div class="order-survey-done"><strong>Gracias por tu opinión</strong><span class="order-survey-stars-static" aria-label="${valor} de 5 estrellas">${estrellasTexto(valor)}</span><small>${escHtml(TEXTO_CALIFICACION[valor]||'')}</small></div>
+        ${p.encuesta.comentario?`<p class="order-survey-comment">${escHtml(p.encuesta.comentario)}</p>`:''}
+      </section>`;
+    }
+    if(!p.puede_encuesta) return '';
+    return `<section class="order-survey" data-survey-order="${id}" aria-label="Encuesta de satisfacción">
+      <div class="order-survey-head">
+        <div><strong>¿Cómo fue tu compra?</strong><p>Tu respuesta nos ayuda a mejorar.</p></div>
+        <span class="order-survey-rating-text">Sin calificar</span>
+      </div>
+      <div class="order-survey-stars" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+        ${[1,2,3,4,5].map(n=>`<button type="button" class="order-survey-star" data-survey-star="${n}" role="radio" aria-checked="false" aria-label="${n} de 5 estrellas">★</button>`).join('')}
+      </div>
+      <textarea maxlength="600" aria-label="Comentario opcional" placeholder="Comentario (opcional)"></textarea>
+      <div class="order-survey-actions">
+        <button class="btn primary" type="button" data-order-action="encuesta-enviar" data-id="${id}">Enviar encuesta</button>
+        <small class="order-survey-status" aria-live="polite"></small>
+      </div>
+    </section>`;
+  }
+  function marcarEncuestaRespondida(id,calificacion,comentario){
+    const pedido=pedidosCache.find(x=>String(x.id)===String(id));
+    if(pedido){
+      pedido.encuesta={calificacion,comentario:comentario||null,creado_en:new Date().toISOString()};
+      pedido.puede_encuesta=false;
+    }
+    renderizarPedidos();
+    if(window.BBStore?.toast) window.BBStore.toast('Gracias por tu opinión.');
+  }
+  async function enviarEncuesta(boton){
+    const seccion=boton.closest('.order-survey');
+    if(!seccion||boton.disabled) return;
+    const id=String(boton.dataset.id||'');
+    const activa=seccion.querySelector('[data-survey-star].active');
+    const estado=seccion.querySelector('.order-survey-status');
+    const comentario=(seccion.querySelector('textarea')?.value||'').trim();
+    if(!activa){ if(estado) estado.textContent='Elige de 1 a 5 estrellas.'; return; }
+    boton.disabled=true;
+    if(estado) estado.textContent='Enviando…';
+    try{
+      const sesion=await window.BBPrivacy?.obtenerSesionCliente?.();
+      if(!sesion?.ok) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+      const sb=window.BBStore?.client||window.supabaseClient;
+      if(!sb) throw new Error('No se pudo conectar con la base de datos.');
+      const calificacion=Number(activa.dataset.surveyStar);
+      const {data,error}=await sb.rpc('bb_encuesta_enviar',{p_access_token:sesion.access_token,p_pedido:id,p_calificacion:calificacion,p_comentario:comentario||null});
+      if(error) throw new Error('No se pudo enviar la encuesta.');
+      if(!data?.ok){
+        if(data?.error==='YA_RESPONDIDA'){ marcarEncuestaRespondida(id,calificacion,comentario); return; }
+        const errores={
+          SESION_INVALIDA:'Tu sesión expiró. Vuelve a iniciar sesión.',
+          CALIFICACION_INVALIDA:'Elige de 1 a 5 estrellas.',
+          PEDIDO_NO_ENCONTRADO:'No encontramos ese pedido en tu cuenta.',
+          PEDIDO_NO_HABILITADO:'Este pedido todavía no está habilitado para la encuesta.'
+        };
+        throw new Error(errores[data?.error]||'No se pudo enviar la encuesta.');
+      }
+      marcarEncuestaRespondida(id,calificacion,comentario);
+    }catch(error){
+      boton.disabled=false;
+      if(estado) estado.textContent=error?.message||'No se pudo enviar la encuesta.';
+    }
+  }
   function renderizarPedidos(){
     const cont=document.querySelector('#ordersList');
     if(!cont) return;
     if(!cont.dataset.orderActionsBound){
       cont.dataset.orderActionsBound='1';
       cont.addEventListener('click',event=>{
+        const estrella=event.target.closest('[data-survey-star]');
+        if(estrella){
+          const seccion=estrella.closest('.order-survey');
+          seccion.querySelectorAll('[data-survey-star]').forEach(botonEstrella=>{
+            const activa=botonEstrella===estrella;
+            botonEstrella.classList.toggle('active',activa);
+            botonEstrella.setAttribute('aria-checked',activa?'true':'false');
+          });
+          const valor=Number(estrella.dataset.surveyStar)||0;
+          const texto=seccion.querySelector('.order-survey-rating-text');
+          if(texto) texto.textContent=`${valor} de 5 · ${TEXTO_CALIFICACION[valor]||''}`;
+          return;
+        }
         const btn=event.target.closest('[data-order-action]');
         if(!btn) return;
         const id=String(btn.dataset.id||'');
         if(!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return;
+        if(btn.dataset.orderAction==='encuesta-enviar'){ enviarEncuesta(btn); return; }
         const acciones={detalle:window.verDetallePedido,boleta:window.descargarBoleta,comprar:window.volverAComprar};
         const fn=acciones[btn.dataset.orderAction];
         if(typeof fn==='function') fn(id);
@@ -68,6 +155,7 @@ let filtroPedidos='all';
           <button class="btn secondary" type="button" data-order-action="boleta" data-id="${escHtml(p.id)}">Imprimir resumen</button>
           <button class="btn primary" type="button" data-order-action="comprar" data-id="${escHtml(p.id)}">Volver a comprar</button>
         </div>
+        ${bloqueEncuesta(p)}
       </article>`;
     }).join('');
   }
