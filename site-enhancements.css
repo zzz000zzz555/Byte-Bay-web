@@ -742,3 +742,12 @@ section { margin-bottom: 0; }
 .dark-mode .order-survey-head p,.dark-mode .order-survey-status,.dark-mode .order-survey-done small,.dark-mode .order-survey-comment{color:#b7c6c2}
 .dark-mode .order-survey textarea{background:#152126;border-color:#3a4c50;color:#e7f0ed}
 @media(max-width:600px){.order-survey{padding:12px}.order-survey-star{font-size:24px}.order-survey-actions .btn{width:100%}.order-survey-status{min-width:100%}}
+
+/* Auditoria: objetivos tactiles minimos 44px y contraste de textos de estado. */
+#cartClose,#closeProductModal,#accountClose,#ordersClose,#checkoutClose,#supportClose,#claimsClose{min-width:44px;min-height:44px}
+.info-modal button{min-width:44px;min-height:44px}
+.add{min-height:44px}
+.wish{min-width:44px;min-height:44px}
+.notify-status{color:#4b5563}
+.dark-mode .notify-status{color:#d1d5db}
+.product-reason{color:#1e40af}

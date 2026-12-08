@@ -623,10 +623,14 @@ function updateProductNav(){
 function bindCards(){
   document.querySelectorAll('.add').forEach(b=>b.onclick=()=>addToCart(+b.dataset.id));
   document.querySelectorAll('.wish').forEach(b=>b.onclick=()=>toggleFavorite(+b.dataset.fav,b));
-  document.querySelectorAll('.product-card').forEach(card=>card.addEventListener('click',e=>{
-    if(e.target.closest('.add')||e.target.closest('.wish')) return;
-    openProductModal(+card.dataset.id);
-  }));
+  document.querySelectorAll('.product-card').forEach(card=>{
+    if(card.dataset.boundCard==='1') return;
+    card.dataset.boundCard='1';
+    card.addEventListener('click',e=>{
+      if(e.target.closest('.add')||e.target.closest('.wish')) return;
+      openProductModal(+card.dataset.id);
+    });
+  });
 }
 
 function toggleFavorite(id,button){
