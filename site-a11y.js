@@ -47,11 +47,12 @@
 
   document.addEventListener('keydown', function (e) {
     var modal = abierto;
-    if (!modal || !esVisible(modal)) {
-      var visibles = Array.prototype.slice.call(document.querySelectorAll(SELECTOR)).filter(esVisible);
-      modal = visibles[visibles.length - 1] || null;
-      if (modal) abrir(modal);
-    }
+    // El consentimiento puede estar visible a la vez; ante un modal principal abierto, Escape/foco van a ese modal.
+    var visibles = Array.prototype.slice.call(document.querySelectorAll(SELECTOR)).filter(esVisible);
+    var principales = visibles.filter(function (n) { return n.id !== 'personalizationConsent' && n.id !== 'cookieConsent'; });
+    if (principales.length) modal = principales[principales.length - 1];
+    else if (!modal || !esVisible(modal)) modal = visibles[visibles.length - 1] || null;
+    if (modal) abrir(modal);
     if (!modal || !esVisible(modal)) return;
 
     if (e.key === 'Escape') {

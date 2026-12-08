@@ -818,6 +818,8 @@ function setAccountMode(mode){
   document.querySelector('#accountStatus').textContent='';
 }
 document.querySelector('#accountClose').onclick=closeAccountModal;
+document.querySelector('#accountModal').addEventListener('click',event=>{if(event.target.id==='accountModal') closeAccountModal();});
+document.querySelector('#checkoutModal').addEventListener('click',event=>{if(event.target.id==='checkoutModal') closeCheckout();});
 document.querySelector('#accountModeToggle').onclick=()=>setAccountMode(accountMode==='login'?'register':'login');
 document.querySelector('#mobileAccountAccess').onclick=()=>openAccountModal(true);
 document.querySelector('#mobileAccountLogout').onclick=()=>document.querySelector('#accountLogout').click();
