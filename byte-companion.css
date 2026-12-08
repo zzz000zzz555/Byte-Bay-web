@@ -285,3 +285,8 @@ html[data-season-fx="reduced"] .bb-mascot__notes i,
 body.bb-mascot-inactive .bb-mascot__aura,
 body.bb-mascot-inactive .bb-mascot__orbit,
 body.bb-mascot-inactive .bb-mascot__notes{animation:none!important;opacity:0!important}
+
+/* La X del asistente siempre visible arriba a la derecha; los controles de la mascota van en una segunda fila. */
+.ai-assistant-panel header > div:first-child{order:1}
+.ai-assistant-panel header #aiAssistantClose{order:2;flex:0 0 auto;margin-left:auto;min-width:40px;min-height:40px}
+.ai-assistant-panel header .bb-mascot-controls{order:3;flex-basis:100%;margin-left:0}
