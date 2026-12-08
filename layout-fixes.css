@@ -1,0 +1,180 @@
+/* Ajustes finales de distribución. Se carga después de los temas y del parche de contraste. */
+
+/* El logo mantiene su proporción dentro del alto disponible de la cabecera. */
+.brand-logo {
+  position: relative;
+}
+
+.brand-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+/* Los enlaces internos dejan espacio para la cabecera fija. */
+main section[id],
+main footer[id] {
+  scroll-margin-top: 150px;
+}
+
+#transparencia {
+  scroll-margin-top: 144px;
+}
+
+/* Área táctil de los puntos del carrusel sin cambiar su apariencia. */
+.hero-dots {
+  gap: 4px;
+}
+
+.hero-dot,
+.hero-dot.active {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.hero-dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 20px;
+  background: var(--border-strong, #315d50);
+  transform: translate(-50%, -50%);
+  transition: width .2s ease, background .2s ease;
+}
+
+.hero-dot.active::before {
+  width: 28px;
+  background: var(--accent, #d9f45b);
+}
+
+.hero-dot:focus-visible {
+  outline: 3px solid var(--accent, #1d4ed8);
+  outline-offset: 2px;
+}
+
+/* El motivo de recomendación se recorta con elipsis en pantallas estrechas. */
+.product-reason {
+  display: inline-flex;
+  align-items: flex-start;
+  vertical-align: middle;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.product-reason::before {
+  display: grid;
+  flex: 0 0 13px;
+  place-items: center;
+  margin-top: 1px;
+  margin-right: 5px;
+}
+
+/* WhatsApp vive en el drawer; la pastilla flotante solo se usa en pantallas grandes. */
+.settings-whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  margin: 10px 24px 0;
+  padding: 0 14px;
+  border: 1px solid #bfe3d1;
+  border-radius: 10px;
+  background: #eff8f2;
+  color: #12603f;
+  font: 800 12px/1.35 Manrope, "DM Sans", sans-serif;
+  text-decoration: none;
+}
+
+.settings-whatsapp:hover {
+  background: #dff0e6;
+}
+
+.settings-whatsapp:focus-visible {
+  outline: 3px solid #38FEDC;
+  outline-offset: 2px;
+}
+
+.settings-whatsapp svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .header-main,
+  .market-world .header-main {
+    grid-template-columns: 40px minmax(64px, 1fr) 40px 44px;
+    grid-template-areas:
+      "menu brand orders cart"
+      "search search search search";
+  }
+
+  .header-main .account.header-action,
+  .header-main .account-logout,
+  .bb-whatsapp {
+    display: none !important;
+  }
+
+  .settings-whatsapp {
+    margin-inline: 18px;
+  }
+
+  .account-modal {
+    align-items: center;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .account-card {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 24px 18px 20px;
+    border-radius: 18px;
+    overflow-y: auto;
+  }
+
+  .account-card h2 {
+    font-size: 24px;
+  }
+
+  .account-card p {
+    margin-bottom: 18px;
+  }
+
+  .account-card input,
+  .google-button {
+    min-height: 46px;
+  }
+
+  .account-switch {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 370px) {
+  .header-main,
+  .market-world .header-main {
+    grid-template-columns: 34px minmax(54px, 1fr) 38px 42px;
+  }
+}
