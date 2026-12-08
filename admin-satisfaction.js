@@ -4,7 +4,9 @@
 
   const URL = 'https://inwugycvtaaceugvtfpv.supabase.co';
   const KEY = 'sb_publishable_5cTHcYI6byM03VSffW0OlQ_JlBB8D9u';
-  const cliente = window.supabase?.createClient(URL, KEY);
+  let cliente = null;
+  try { cliente = (typeof supabaseClient !== 'undefined' ? supabaseClient : null); } catch (e) { cliente = null; }
+  if (!cliente) cliente = window.supabase?.createClient(URL, KEY);
   const $ = selector => document.querySelector(selector);
   const seccion = document.querySelector('[data-admin-section="satisfaccion"]');
   if (!cliente || !seccion) return;

@@ -17,11 +17,8 @@
   var ICONO_ARRIBA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Z"/><path d="M7 10l4.2-7.2a1.7 1.7 0 0 1 3 .8V9h5.1a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.7 20H7"/></svg>';
   var ICONO_ABAJO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Z"/><path d="M7 14l4.2 7.2a1.7 1.7 0 0 0 3-.8V15h5.1a2 2 0 0 0 2-2.4l-1.5-7A2 2 0 0 0 17.7 4H7"/></svg>';
 
-  var cliente = window.supabase && typeof window.supabase.createClient === 'function'
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-      })
-    : null;
+  // Cliente propio solo como respaldo: se crea perezosamente si app.js no expuso su puente.
+  var cliente = null;
 
   var estado = {
     productos: {},
@@ -95,10 +92,14 @@
     // y el evento pueda asociarse a customer_id cuando corresponda.
     if (typeof window.ByteBayVisitRPC === 'function') {
       promesa = window.ByteBayVisitRPC(markupId, texto);
-    } else if (cliente) {
-      promesa = cliente.rpc(markupId, texto);
     } else {
-      return Promise.resolve(null);
+      if (!cliente && window.supabase && typeof window.supabase.createClient === 'function') {
+        cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+      }
+      if (!cliente) return Promise.resolve(null);
+      promesa = cliente.rpc(markupId, texto);
     }
     return Promise.resolve(promesa).then(function (resultado) {
       return resultado && resultado.data ? resultado.data : null;

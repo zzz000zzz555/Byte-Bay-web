@@ -1396,6 +1396,11 @@ html.dark-mode .market-world #atmosphereWidget {
   color: #e5eee4;
 }
 
+html.dark-mode .market-world .promo-tech { background: #1d3840; }
+html.dark-mode .market-world .promo-home { background: #373129; }
+html.dark-mode .market-world .promo-tech::after { --promoBg: #1d3840; }
+html.dark-mode .market-world .promo-home::after { --promoBg: #373129; }
+
 html.dark-mode .market-world .header-action,
 html.dark-mode .market-world .location,
 html.dark-mode .market-world .departments,
