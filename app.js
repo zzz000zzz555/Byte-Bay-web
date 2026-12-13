@@ -751,11 +751,11 @@ const footerInfo={
   'Sostenibilidad':{title:'Sostenibilidad',body:'<p>Byte Bay controla lotes, proveedores y fechas de vencimiento para reducir desperdicios.</p><ul><li>Productos a 30 días de vencer: descuento de 20%.</li><li>Productos a 21 días de vencer: descuento de 50%.</li><li>Productos a 7 días de vencer: se retiran del catálogo.</li><li>Productos dañados o devueltos: no se ofrecen para venta.</li></ul>'},
   'Cómo comprar':{title:'Cómo comprar',body:'<ol><li>Busca el producto por nombre, marca o categoría.</li><li>Agrega la cantidad deseada al carrito.</li><li>Presiona <strong>Continuar compra</strong> e inicia sesión con tu cuenta Byte Bay.</li><li>Completa nombres, documento, dirección, correo y teléfono.</li><li>Continúa al checkout seguro de Mercado Pago y elige los medios disponibles en tu cuenta.</li><li>Vuelve a Byte Bay: el pedido se confirma solo cuando el proveedor acredita el pago.</li><li>Guarda tu código de pedido <strong>BERU-XXXXXXXX</strong>.</li></ol><p>El stock se reserva por 15 minutos y los pagos pendientes se concilian automáticamente.</p>'},
   'Medios de pago':{title:'Medios de pago',body:'<p>Byte Bay ofrece <strong>Mercado Pago</strong> con los medios que estén habilitados para tu cuenta.</p><ol><li>Continúa al checkout de Mercado Pago.</li><li>Revisa que el monto coincida con el total del pedido.</li><li>Completa el pago únicamente en la página segura del proveedor.</li><li>Byte Bay confirma el pedido cuando el proveedor acredita el pago.</li></ol><p>Byte Bay no solicita ni almacena datos de tarjeta, CVV, claves bancarias ni códigos de aprobación.</p>'},
-  'Envíos y devoluciones':{title:'Envíos y devoluciones',body:'<p>El costo de envío vigente aparece en el resumen de checkout antes de pagar. El flujo actual calcula S/ 0.00; cualquier cambio se mostrará antes de confirmar.</p><p>No hay un plazo general de entrega publicado. Para consultar el plazo de tu dirección, corregir un dato o reportar un problema, escríbenos por WhatsApp con tu código de pedido.</p><p>Las solicitudes de cambio, devolución o garantía se atienden según el estado del pedido, la información de la ficha y los derechos que reconoce la normativa peruana. No se ofrece un plazo general de 30 días por cambio de opinión.</p>'},
-  'Centro de ayuda':{title:'Centro de ayuda',body:'<p>Para una consulta de pedido, incluye tu código BERU y una explicación breve. Para cambios de dirección, escríbenos antes del despacho. No envíes contraseñas, CVV ni códigos de aprobación de pago.</p><p>Correo: [Completar correo comercial] · WhatsApp: <a href="https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20vengo%20de%20su%20tienda%20web%20y%20tengo%20una%20consulta." target="_blank" rel="noopener noreferrer">+51 963 058 461</a></p>'},
+  'Envíos y devoluciones':{title:'Envíos y devoluciones',body:'<p>El costo de envío vigente aparece en el resumen de checkout antes de pagar. El flujo actual calcula S/ 0.00; cualquier cambio se mostrará antes de confirmar.</p><p>No hay un plazo general de entrega publicado. Para consultar el plazo de tu dirección, corregir un dato o reportar un problema, escríbenos por el formulario de soporte con tu código de pedido.</p><p>Las solicitudes de cambio, devolución o garantía se atienden según el estado del pedido, la información de la ficha y los derechos que reconoce la normativa peruana. No se ofrece un plazo general de 30 días por cambio de opinión.</p>'},
+  'Centro de ayuda':{title:'Centro de ayuda',body:'<p>Para una consulta de pedido, incluye tu código BERU y una explicación breve. Para cambios de dirección, escríbenos antes del despacho. No envíes contraseñas, CVV ni códigos de aprobación de pago.</p><p>Correo: [Completar correo comercial]</p>'},
   'Preguntas frecuentes':{title:'Preguntas frecuentes',body:'<p><strong>¿Cuándo se confirma el pago?</strong></p><p>Cuando Mercado Pago reporta el resultado y Byte Bay actualiza el estado del pedido.</p><p><strong>¿Dónde veo el costo final?</strong></p><p>En el resumen del checkout, antes de confirmar. El flujo actual calcula envío S/ 0.00.</p><p><strong>¿Cómo solicito un cambio o cancelación?</strong></p><p>Contacta a Byte Bay cuanto antes e incluye el código de pedido. La atención depende del estado real del pedido y de las condiciones publicadas.</p>'},
-  'Contáctanos':{title:'Contáctanos',body:'<p>Correo comercial: [Completar correo comercial]<br>WhatsApp: <a href="https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20vengo%20de%20su%20tienda%20web%20y%20tengo%20una%20consulta." target="_blank" rel="noopener noreferrer">+51 963 058 461</a></p><p>También puedes usar las redes oficiales del pie de página. Comparte el código de pedido cuando corresponda; nunca envíes credenciales ni datos de pago.</p>'},
-  'Libro de reclamaciones':{title:'Libro de reclamaciones',body:'<p>Usa el formulario del Libro de reclamaciones disponible en esta tienda. Incluye los datos solicitados y describe lo ocurrido con claridad. Para una consulta, usa el WhatsApp publicado por Byte Bay.</p>'},
+  'Contáctanos':{title:'Contáctanos',body:'<p>Correo comercial: [Completar correo comercial]</p><p>También puedes usar las redes oficiales del pie de página. Comparte el código de pedido cuando corresponda; nunca envíes credenciales ni datos de pago.</p>'},
+  'Libro de reclamaciones':{title:'Libro de reclamaciones',body:'<p>Usa el formulario del Libro de reclamaciones disponible en esta tienda. Incluye los datos solicitados y describe lo ocurrido con claridad. Para una consulta, usa el formulario de soporte de la tienda.</p>'},
   'Privacidad':{title:'Privacidad',body:'<p>La política completa explica qué datos se usan, para qué, con qué proveedores y cómo solicitar acceso, rectificación, cancelación u oposición. <a href="#politica-privacidad">Leer política de privacidad</a>.</p>'},
   'Términos':{title:'Términos y condiciones',body:'<p>Los términos describen catálogo, precio, pagos, envíos, cancelaciones y garantías. <a href="#terminos-condiciones">Leer términos y condiciones</a>.</p>'}
 };
@@ -1713,11 +1713,6 @@ async function openProductModal(id){
   if(nextBtn) nextBtn.onclick=()=>setMain(galleryIndex+1);
   document.querySelector('#modalBrand').textContent=`${lastViewedProduct.brand} · ${lastViewedProduct.category}`;
   document.querySelector('#modalName').textContent=lastViewedProduct.name;
-  const enlaceWhatsApp=document.querySelector('#productWhatsApp');
-  if(enlaceWhatsApp){
-    const mensaje='Hola Byte-Bay, me interesa comprar el producto: '+lastViewedProduct.name+'. ¿Tienen stock?';
-    enlaceWhatsApp.href='https://wa.me/51963058461?text='+encodeURIComponent(mensaje);
-  }
   document.querySelector('#modalRating').innerHTML=ratingMarkup(lastViewedProduct.rating);
   document.querySelector('#modalPrice').textContent=money(lastViewedProduct.price);
   const pumEl=document.querySelector('#modalPum'); if(pumEl) pumEl.textContent=calcularPUM(lastViewedProduct);
@@ -1932,10 +1927,8 @@ function configurarAsistenteIA(){
     if(chat.querySelector('.ai-human-fallback')) return;
     const enlace=document.createElement('a');
     enlace.className='ai-human-fallback';
-    enlace.href='https://wa.me/51963058461?text=Hola%20Byte-Bay%2C%20necesito%20ayuda%20con%20mi%20compra.';
-    enlace.target='_blank';
-    enlace.rel='noopener noreferrer';
-    enlace.textContent='Continuar por WhatsApp';
+    enlace.href='#soporte';
+    enlace.textContent='Escribir a soporte';
     chat.appendChild(enlace);
     chat.scrollTop=chat.scrollHeight;
   };

@@ -8,7 +8,7 @@
   var SUPABASE_URL = 'https://inwugycvtaaceugvtfpv.supabase.co';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5cTHcYI6byM03VSffW0OlQ_JlBB8D9u';
   var SITE_URL = 'https://zzz000zzz555.github.io/Byte-Bay-web/';
-  var WHATSAPP_URL = 'https://wa.me/51963058461';
+  var WHATSAPP_URL = 'https://wa.me/';
   var KEY_VISITANTE = 'bytebay_visitante_id';
   var TEXTO_BLOQUEO = 'Tu acceso ha sido bloqueado. Comunícate con soporte.';
   var ultimoEvento = {};
@@ -292,7 +292,7 @@
       var enlace = urlProducto(id);
       var tipo = control.getAttribute('data-compartir');
 
-      if (tipo === 'whatsapp') {
+      if (tipo === 'whatsapp' && WHATSAPP_URL) {
         window.open(WHATSAPP_URL + '?text=' + encodeURIComponent(mensajeProducto(nombre)), '_blank', 'noopener,noreferrer');
       } else if (tipo === 'facebook') {
         control.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(enlace);
